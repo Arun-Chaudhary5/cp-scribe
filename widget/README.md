@@ -24,11 +24,13 @@ A widget can't take typed text or run code, so it carries the cp-scribe **method
 Each problem goes through four stages, and the main button moves you to the next one:
 
 1. **Plan steps.** Write your approach as numbered steps.
-2. **Translate.** Tap the terminal icon to open a Claude Code session with the cp-scribe
-   transcriber rules already filled in, then paste only the input format, the output format
-   and your steps. The problem's name, link and statement never go into that session. In
-   **manual** mode this stage is **Write code**: you write the C++ yourself, and the link is
-   hidden.
+2. **Translate.** Tap the code icon to open the **cp-scribe translator** page
+   (`translator/index.html`). Paste only the input format, the output format and your
+   numbered steps, then tap **Translate**. Claude types the C++ under the transcriber rules,
+   asks a question if a step is ambiguous, flags code that matches none of your steps, and
+   fixes compile errors in syntax only, showing the diff. The page also has a **Gap check**.
+   The problem's name, link and statement are never sent. In **manual** mode this stage is
+   **Write code**: you write the C++ yourself, and the link is hidden.
 3. **Run samples.**
 4. **Submit** on the judge yourself, then tap **Solved**, or **Failed**.
 
@@ -39,8 +41,10 @@ case, too slow, or translation. You must save a cause before the next try.
 problem. Large and extra large show your manual results for this month (problems solved, and
 tries per problem).
 
-The Claude Code link uses `https://claude.ai/code/new?q=…`, which is documented for the Claude
-apps but untested from a widget on every device.
+The translator page needs Claude to run it: it asks Claude through the Claude artifact runtime
+(the `sample` capability), so it works as a Claude artifact, not as a plain web page. To make
+your own copy, ask Claude to publish `widget/translator/index.html` as an artifact with the
+`sample` capability, then put its link in `CLAUDE` in `widget.js`.
 
 ## The roadmap
 

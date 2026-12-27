@@ -113,13 +113,8 @@ const { t, second, main, quiet, round, root, ground, ink, muted } = S;
 // A failure must be recorded with its cause before the next try. The first problem of a topic and every fifth problem are manual.
 const STAGES = ["Plan steps", "Translate", "Run samples", "Submit"], CAUSES = ["Wrong idea", "Missed case", "Too slow", "Translation"];
 const isManual = pos => pos === 0 || ROAD[pos]?.[4] !== ROAD[pos - 1]?.[4] || (pos + 1) % 5 === 0;
-const TRANSCRIBER = "You are a transcriber, not a solver. Turn the numbered steps into C++17 that does exactly what they say, including anything wrong, slow or incomplete. "
-  + "Do not add, remove, reorder or improve any logic. Do not add special cases, bounds checks or faster data structures that the steps do not name. "
-  + "Choose a type or container only if the steps name it; otherwise ask. If a step can be read in two ways, reply only with a question. "
-  + "Do not comment on whether the approach is right. Label every block with its step number.\n\n"
-  + "(cp-scribe) I will paste only the INPUT FORMAT, the OUTPUT FORMAT and my numbered STEPS. Never ask for the problem statement, name, link or samples. "
-  + "Reply with QUESTION: lines if a step is ambiguous, otherwise with one C++17 code block, with a // step N comment before the code of each step.";
-const CLAUDE = "https://claude.ai/code/new?q=" + encodeURIComponent(TRANSCRIBER);   // a new Claude Code session with the rules filled in; you paste your own steps
+// The cp-scribe translator page: you paste only the formats and your steps, and Claude types the C++ under the transcriber rules.
+const CLAUDE = "https://claude.ai/artifact/BUoASLRHe5XMJizCYRXyRc";
 
 function now(ctx) {
   const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, log = s.log, pos = s.pos ?? 0, first = settingsOf(ctx).weekStartsOn === "Sunday" ? 0 : 1;
@@ -140,7 +135,7 @@ const mainOf = (n, short) => n.pr.need ? ["Save", "record"] : [short ? ["Planned
 const mainBtn = (n, o, short) => { const [label, action] = mainOf(n, short); return main(label, action, { day: n.d }, { ...WIDE, ...o }); };
 const secondBtn = (n, o) => n.pr.need ? quiet(CAUSES[n.pr.cause], "cause", undefined, { font: 13, ...o }) : n.pr.stage >= 2 ? quiet("Failed", "fail", { day: n.d }, { font: 13, ...o }) : quiet("Skip", "skip", { day: n.d }, { font: 13, ...o });
 const undoBtn = n => round("arrow-bend-up-left", "Undo", "undo", undefined, { hidden: !n.canUndo });
-const codeLink = n => (n.manual ? Spacer({ minLength: 32, maxWidth: 32 }) : Link(CLAUDE, Icon("terminal-window", { font: 17, color: S.gray, width: 32, height: 32, label: "Translate my steps in Claude Code" })));
+const codeLink = n => (n.manual ? Spacer({ minLength: 32, maxWidth: 32 }) : Link(CLAUDE, Icon("code", { font: 17, color: S.gray, width: 32, height: 32, label: "Open the cp-scribe translator" })));
 const stageText = (n, short) => n.pr.need ? (short ? "Record" : "Why did it fail?") : short ? (n.manual ? "Manual " : "Step ") + (n.pr.stage + 1) + "/4"
   : (n.pr.stage + 1) + "/4 " + (n.pr.stage === 1 && n.manual ? "Write code" : STAGES[n.pr.stage]);
 const stepper = n => HStack({ spacing: 4, width: 76, label: "Step " + (n.pr.stage + 1) + " of 4" }, [0, 1, 2, 3].map(k => Capsule({ fill: k < n.pr.stage ? GREEN : k === n.pr.stage ? (n.pr.need ? RED : ink) : { color: ink, opacity: 0.18 }, width: 16, height: 6 })));

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cp-scribe translator</title>
+<meta name="claude:search" content="A practice tool for competitive programming: you type the input format, the output format and your numbered solution steps, and Claude transcribes them into C++17 without solving anything itself. It can also list what is too vague to code and fix compile errors in syntax only, showing the diff. It looks like a clean editor page with three fields and a code panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--soft:light-dark(#4a5560,#a9b6bf);--panel:light-dark(#e3ecf0,#18252c);--line:light-dark(#c9d6dc,#2a3a43);--red:light-dark(#c40f09,#ff6b5e);--slate:light-dark(#2e6f8e,#7cc0de);--code:light-dark(#f4f7f9,#0b1216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;border-top:6px solid var(--red);padding-top:14px}
+h1{font:600 clamp(32px,6vw,46px)/1.05 "Source Serif 4",Georgia,serif;margin:0}
+header p{margin:0;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--soft)}
+textarea{width:100%;font:16px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+#steps{min-height:220px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+.out{background:var(--panel);border-radius:14px;padding:16px;min-height:320px}
+.out h2{font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+.status{color:var(--soft);margin:0 0 10px}
+.q{list-style:none;padding:0;margin:0}
+.q li{border-left:4px solid var(--red);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:0;max-height:62vh}
+.flag{color:var(--red);font-size:14px;margin:6px 0 0}
+.del{color:var(--red)}.add{color:var(--slate)}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.sent{font-size:13px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>cp-scribe translator</h1>
+    <p>You design the algorithm; Claude only types it as C++17. Only the three fields below are sent: never the problem's name, link, statement or samples.</p>
+  </header>
+
+  <div class="grid">
+    <section>
+      <form id="f">
+        <label for="inp">Input format <small>as the problem states it</small></label>
+        <textarea id="inp" rows="3" placeholder="First line: n and k. Second line: n integers."></textarea>
+        <label for="outf">Output format</label>
+        <textarea id="outf" rows="2" placeholder="One integer."></textarea>
+        <label for="steps">Your steps <small>one per line, numbered. Name every type and container.</small></label>
+        <textarea id="steps" placeholder="1. Read n as int and k as long long.&#10;2. Create map&lt;long long, long long&gt; cnt and long long ans = 0.&#10;3. For each of the n values: read it as long long v; add cnt[k - v] to ans; then add 1 to cnt[v].&#10;4. Print ans."></textarea>
+        <div class="row">
+          <button type="button" id="gap">Gap check</button>
+          <button type="submit" class="go" id="tr">Translate</button>
+        </div>
+        <details>
+          <summary>Compile error? Fix syntax only</summary>
+          <label for="err">Compiler output</label>
+          <textarea id="err" rows="5" placeholder="main.cpp:5:11: error: expected ';' before 'cin'"></textarea>
+          <div class="row"><button type="button" id="fix">Fix syntax only</button></div>
+        </details>
+      </form>
+      <p class="note">Practice rule: the first problem of a topic and every fifth problem are manual. Write those yourself, no translator. Compile and run the code yourself, and submit on the judge yourself.</p>
+    </section>
+
+    <section class="out" aria-live="polite">
+      <h2 id="oh">Output</h2>
+      <p class="status" id="st">Fill in the formats and your steps, then press Translate.</p>
+      <ul class="q" id="qs"></ul>
+      <div id="codebox" hidden>
+        <div class="row" style="margin:0 0 10px"><button type="button" id="copy">Copy code</button></div>
+        <pre><code id="code"></code></pre>
+        <div id="flags"></div>
+      </div>
+      <details id="sentbox" hidden><summary>What was sent</summary><pre class="sent" id="sent"></pre></details>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+// The owner's transcriber prompt, word for word, as in cp-scribe's scribe/prompts.py.
+const TRANSCRIBER = "You are a transcriber, not a solver. Turn the numbered steps into C++17 that does exactly what they say, including anything wrong, slow or incomplete. Do not add, remove, reorder or improve any logic. Do not add special cases, bounds checks or faster data structures that the steps do not name. Choose a type or container only if the steps name it; otherwise ask. If a step can be read in two ways, reply only with a question. Do not comment on whether the approach is right. Label every block with its step number.";
+const TASK = "Transcribe these steps into one complete C++17 program.\nReply in exactly one of two ways:\nA) If any step can be read in two ways, or needs a type or container the steps do not name: reply ONLY with lines that start with 'QUESTION: '. No code.\nB) Otherwise: reply ONLY with one ```cpp code block. Put a comment '// step N' on its own line before the code of step N. Includes, 'using namespace std;', 'int main() {', closing braces, 'return 0;' and input/output speed-up lines need no label.\n\n";
+const GAP = "You review a list of numbered steps that someone will have transcribed into C++17. You list only what is too vague to code, as questions. You must not suggest algorithms, data structures, fixes or edge cases, and you must not say whether the approach is right.\n\nList only what is too vague to code, as questions. One per line, each starting with 'QUESTION: '. If nothing is too vague, reply with exactly: NONE\n\n";
+const FIX = "You fix C++17 compile errors. Fix syntax only: typos, missing semicolons, missing includes, wrong declarations. Do not change logic, types, containers, loop bounds, conditions or the order of operations. Keep every '// step N' comment. If the error cannot be fixed without changing logic, reply only with 'QUESTION: ' lines.\n\nFix only the syntax so this compiles. Reply ONLY with one ```cpp code block.\n\n";
+
+let sample = null, code = "", busy = false;
+const got = self.claude?.use?.("sample");
+if (got) got.then(s => { sample = s; if (!s) say("This view can't ask Claude. Open the page in the Claude app or on claude.ai."); });
+
+const say = t => { $("st").textContent = t; };
+const steps = () => $("steps").value.split("\n").map(s => s.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+// The only text that leaves the page: formats and steps, built in one place.
+const view = () => "INPUT FORMAT:\n" + $("inp").value.trim() + "\n\nOUTPUT FORMAT:\n" + $("outf").value.trim() + "\n\nSTEPS:\n" + steps().map((s, i) => (i + 1) + ". " + s).join("\n") + "\n";
+const questions = t => [...t.matchAll(/^\s*QUESTION:\s*(.+)$/gm)].map(m => m[1].trim());
+const codeOf = t => (t.match(/```(?:cpp|c\+\+|cc)?\s*\n([\s\S]*?)```/i) || [])[1];
+
+// Code outside any '// step N' block is flagged, except includes, main's shell, braces and I/O speed-ups.
+const OK = /^\s*(#include\b.*|using\s+namespace\s+std\s*;|int\s+main\s*\(.*\)\s*\{?|[{}]\s*;?|return\s+0\s*;|ios(_base)?::sync_with_stdio\(\s*(false|0)\s*\)\s*;.*|(std::)?cin\.tie\(.*\)\s*;.*|\/\/.*|\/\*.*\*\/|)\s*$/;
+function flags(src, n) {
+  const out = [], seen = new Set(); let cur = null;
+  src.split("\n").forEach((line, i) => {
+    const m = line.match(/\/\/\s*step\s+(\d+)\b/i);
+    if (m) { cur = +m[1]; seen.add(cur); if (cur < 1 || cur > n) out.push("Label for step " + cur + ", but you have no step " + cur); return; }
+    if (cur === null && !OK.test(line)) out.push("Line " + (i + 1) + " matches none of your steps: " + line.trim());
+  });
+  for (let k = 1; k <= n; k++) if (!seen.has(k)) out.push("Step " + k + " has no labelled code");
+  return out;
+}
+
+// A small line diff (longest common subsequence), to show what a syntax fix changed.
+function diff(a, b) {
+  a = a.split("\n"); b = b.split("\n");
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; }
+    else if (i < a.length && (j >= b.length || L[i + 1][j] >= L[i][j + 1])) out.push(["del", "- " + a[i++]]);
+    else out.push(["add", "+ " + b[j++]]);
+  }
+  return out;
+}
+
+function clear() { $("qs").replaceChildren(); $("codebox").hidden = true; $("flags").replaceChildren(); }
+function showQs(qs) { $("qs").replaceChildren(...qs.map(q => Object.assign(document.createElement("li"), { textContent: q }))); }
+function showCode(c, n, d) {
+  code = c; $("code").textContent = c; $("codebox").hidden = false;
+  const fl = flags(c, n), box = $("flags"); box.replaceChildren();
+  if (d) { const pre = document.createElement("pre"); d.forEach(([k, t]) => { const s = document.createElement("span"); s.className = k; s.textContent = t + "\n"; pre.append(s); }); box.append(Object.assign(document.createElement("p"), { className: "status", textContent: "Syntax-only fix. Check that no logic changed:" }), pre); }
+  fl.forEach(f => box.append(Object.assign(document.createElement("p"), { className: "flag", textContent: "Flag: " + f })));
+}
+
+async function ask(prompt, what) {
+  if (busy) return null;
+  if (!sample) { say("This view can't ask Claude. Open the page in the Claude app or on claude.ai."); return null; }
+  if (!steps().length || !$("inp").value.trim() || !$("outf").value.trim()) { say("Fill in the input format, the output format and at least one step."); return null; }
+  busy = true; ["gap", "tr", "fix"].forEach(id => $(id).disabled = true); say(what + "…");
+  $("sent").textContent = prompt; $("sentbox").hidden = false;
+  try { return (await sample(prompt, { modelTier: "default", cache: false })).text; }
+  catch (e) { say(e?.code === "rate_limited" ? "Claude is busy. Try again in a minute." : e?.code === "not_granted" ? "Asking Claude isn't allowed here." : "That didn't work: " + (e?.message || e)); return null; }
+  finally { busy = false; ["gap", "tr", "fix"].forEach(id => $(id).disabled = false); }
+}
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = await ask(TRANSCRIBER + "\n\n" + TASK + view(), "Translating"); if (t == null) return;
+  clear(); $("oh").textContent = "Translation";
+  const qs = questions(t), c = codeOf(t);
+  if (qs.length || !c) { showQs(qs.length ? qs : ["The reply had no code and no question: " + t.slice(0, 300)]); say("The translator needs answers. Edit your steps so each one can be read only one way."); return; }
+  showCode(c, steps().length); say("Done. Compile it and run the samples yourself.");
+});
+
+$("gap").addEventListener("click", async () => {
+  const t = await ask(GAP + view(), "Checking for gaps"); if (t == null) return;
+  clear(); $("oh").textContent = "Gap check";
+  if (t.trim().toUpperCase() === "NONE") { say("Nothing too vague to code."); return; }
+  const qs = questions(t); showQs(qs.length ? qs : [t.trim()]); say("Only questions. Nothing here says what to do.");
+});
+
+$("fix").addEventListener("click", async () => {
+  if (!code) { say("Translate first, then paste the compiler output."); return; }
+  if (!$("err").value.trim()) { say("Paste the compiler output first."); return; }
+  const t = await ask(FIX + view() + "\nCODE:\n```cpp\n" + code + "```\n\nCOMPILER ERRORS:\n" + $("err").value.slice(0, 4000), "Fixing syntax"); if (t == null) return;
+  const qs = questions(t), c = codeOf(t);
+  if (qs.length || !c) { showQs(qs.length ? qs : [t.slice(0, 300)]); say("This error can't be fixed without changing logic."); return; }
+  const old = code; clear(); $("oh").textContent = "Translation"; showCode(c, steps().length, diff(old, c)); say("Syntax fixed. Check the diff.");
+});
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(code); say("Copied."); } catch { say("Copy was blocked. Select the code and copy it."); }
+});
+
+// Remember the draft on this device.
+const KEYS = ["inp", "outf", "steps", "err"];
+try { KEYS.forEach(k => { const v = localStorage.getItem("scribe:" + k); if (v != null) $(k).value = v; }); } catch {}
+document.addEventListener("input", e => { if (KEYS.includes(e.target.id)) try { localStorage.setItem("scribe:" + e.target.id, e.target.value); } catch {} });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
