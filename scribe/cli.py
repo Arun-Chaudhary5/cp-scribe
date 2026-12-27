@@ -65,7 +65,8 @@ def _source(p, s, code_arg):
 
 def cmd_run(a):
     p, s = _load(a.file)
-    vs = judge.run_samples(_source(p, s, a.code), p.samples, p.time_limit, p.memory_limit)
+    vs = judge.run_samples(_source(p, s, a.code), p.samples, p.time_limit, p.memory_limit,
+                           p.float_tolerance)
     for i, v in enumerate(vs, 1):
         print(f"sample {i}: {v}")
     overall = next((v for v in vs if v != judge.AC), judge.AC)
@@ -104,7 +105,8 @@ def cmd_stress(a):
         sys.exit(str(e))
     if None in (sol, brute, gen):
         sys.exit(1)
-    r = stress.run(sol, brute, gen, p.time_limit, p.memory_limit, p.work_dir / "breaks", a.seed, a.runs)
+    r = stress.run(sol, brute, gen, p.time_limit, p.memory_limit, p.work_dir / "breaks", a.seed, a.runs,
+                   p.float_tolerance)
     if r["result"] == "differ":
         print(f"Breaks at seed {r['seed']}: {r['verdict']}. Input saved to {r['input']}")
         journal.add("attempt", p.path, source="stress", verdict=r["verdict"], mode=s["mode"],

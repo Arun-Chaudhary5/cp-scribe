@@ -113,6 +113,28 @@ class Judge(unittest.TestCase):
         self.assertEqual(judge.run_samples(cpp("int n; cin>>n; cout<<n*2;"),
                                            [{"input": "3\n", "output": "6\n"}], 1.0, 256), [judge.AC])
 
+    def test_float_tolerance(self):
+        # Within absolute tolerance, and within relative tolerance for large values.
+        self.assertTrue(judge.same_output("0.3333334", "0.3333333", 1e-6))
+        self.assertTrue(judge.same_output("1000000.5", "1000000.0", 1e-6))
+        # Outside tolerance stays wrong, and the default remains exact.
+        self.assertFalse(judge.same_output("0.33334", "0.33333", 1e-6))
+        self.assertFalse(judge.same_output("0.3333334", "0.3333333"))
+        # Non-numeric tokens still compare exactly; token counts must match.
+        self.assertTrue(judge.same_output("yes 1.0000001", "yes 1.0", 1e-6))
+        self.assertFalse(judge.same_output("no 1.0", "yes 1.0", 1e-6))
+        self.assertFalse(judge.same_output("1.0 2.0", "1.0", 1e-6))
+
+    def test_float_tolerance_problem_file(self):
+        f = make()
+        self.assertIsNone(problem.load(f).float_tolerance)
+        f.write_text(f.read_text().replace("memory_limit = 256",
+                                           "memory_limit = 256\nfloat_tolerance = 1e-6"))
+        self.assertEqual(problem.load(f).float_tolerance, 1e-6)
+        f.write_text(f.read_text().replace("float_tolerance = 1e-6", "float_tolerance = 0"))
+        with self.assertRaises(ValueError):
+            problem.load(f)
+
 
 class Journal(unittest.TestCase):
     def setUp(self):

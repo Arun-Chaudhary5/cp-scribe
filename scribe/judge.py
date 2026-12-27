@@ -1,5 +1,6 @@
 """Compile with g++ and run with time/memory limits. NOT a secure sandbox: the program runs
 as you, with your files and network. Only run code you are willing to run yourself."""
+import math
 import resource
 import subprocess
 import tempfile
@@ -54,24 +55,42 @@ def run(binary: Path, stdin: str, time_limit: float, memory_mb: int, args=()) ->
     return AC, r.stdout, dt
 
 
-def same_output(got: str, want: str) -> bool:
-    return got.split() == want.split()
+def same_output(got: str, want: str, float_tolerance: float | None = None) -> bool:
+    got_tokens, want_tokens = got.split(), want.split()
+    if float_tolerance is None:
+        return got_tokens == want_tokens
+    if len(got_tokens) != len(want_tokens):
+        return False
+    for got_token, want_token in zip(got_tokens, want_tokens):
+        if got_token == want_token:
+            continue
+        try:
+            got_number, want_number = float(got_token), float(want_token)
+        except ValueError:
+            return False
+        if not math.isclose(got_number, want_number,
+                            rel_tol=float_tolerance, abs_tol=float_tolerance):
+            return False
+    return True
 
 
-def verdict(binary: Path, stdin: str, want: str, time_limit: float, memory_mb: int) -> str:
+def verdict(binary: Path, stdin: str, want: str, time_limit: float, memory_mb: int,
+            float_tolerance: float | None = None) -> str:
     status, out, _ = run(binary, stdin, time_limit, memory_mb)
     if status != AC:
         return status
-    return AC if same_output(out, want) else WA
+    return AC if same_output(out, want, float_tolerance) else WA
 
 
-def run_samples(source: str, samples: list, time_limit: float, memory_mb: int) -> list[str]:
+def run_samples(source: str, samples: list, time_limit: float, memory_mb: int,
+                float_tolerance: float | None = None) -> list[str]:
     """One verdict per sample, or [CE] if it does not compile. Nothing else is shown."""
     c = compile_cpp(source)
     if not c.ok:
         return [CE]
     try:
-        return [verdict(c.binary, s["input"].lstrip("\n"), s["output"], time_limit, memory_mb)
+        return [verdict(c.binary, s["input"].lstrip("\n"), s["output"], time_limit, memory_mb,
+                        float_tolerance)
                 for s in samples]
     finally:
         c.tmp.cleanup()
