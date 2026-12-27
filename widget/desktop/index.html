@@ -7,96 +7,102 @@
 <meta name="claude:search" content="A desktop practice widget for competitive programming: one real LeetCode or Codeforces problem a day from a topic roadmap, with a streak, XP, a week view and cp-scribe's practice stages. It has a built-in translator that turns your numbered steps into C++, and in its desktop app it compiles and runs your samples locally. It looks like a compact sky-blue card with tabs.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "overlay", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* AFTRHRS: Night, Bone, Signal red. One dark palette in both themes. */
-:root{color-scheme:dark;--bg:#050505;--ink:#F2EDE6;--gray:#F2EDE6A6;--muted:#F2EDE666;--line:#F2EDE61F;--red:#E0202A;--code:#0B0B0B}
+/* Apple-style: grouped backgrounds, system colours, pill buttons, a segmented control. Follows light and dark. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2F2F7,#000000);--card:light-dark(#FFFFFF,#1C1C1E);--fill:light-dark(#7878801F,#7878803D);--fill2:light-dark(#E5E5EA,#2C2C2E);
+  --ink:light-dark(#000000,#FFFFFF);--gray:light-dark(#3C3C4399,#EBEBF599);--muted:light-dark(#3C3C434D,#EBEBF54D);--sep:light-dark(#3C3C434A,#54545899);
+  --blue:light-dark(#007AFF,#0A84FF);--green:light-dark(#248A3D,#30D158);--orange:light-dark(#FF9500,#FF9F0A);--red:light-dark(#D70015,#FF453A);
+  --code:light-dark(#F7F7FA,#141416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
-  background:repeating-radial-gradient(ellipse 120% 90% at 50% 38%,transparent 0 38px,#F2EDE60D 38px 39px),radial-gradient(ellipse at 50% 38%,#151515,#050505 70%)}
-main{max-width:560px;margin:0 auto;padding:14px 18px 32px}
-.lab,.tabs button,label.f,.steps,.meta,.note,.week{font-family:"IBM Plex Mono",ui-monospace,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:10px 16px 32px}
 .bar{app-region:drag;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
 .bar button,.bar label{app-region:no-drag}
-.brand{font:900 20px/1 "Big Shoulders Display",sans-serif;letter-spacing:.02em}
-.brand i,.sq{display:inline-block;width:.32em;height:.32em;background:var(--red);margin-left:.06em}
+.brand{font-weight:600;font-size:13px;color:var(--gray)}
+.brand i{display:none}
 a{color:inherit}
-h1{font:900 clamp(40px,12vw,64px)/0.9 "Big Shoulders Display",Impact,sans-serif;white-space:nowrap;margin:2px 0 0;display:flex;align-items:flex-end;gap:10px;text-transform:uppercase}
-h1 .sq{width:12px;height:12px;margin-bottom:8px}
-.lab{color:var(--gray);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
-.lvl{text-align:right}.lvl b{font:900 30px/1 "Big Shoulders Display",sans-serif;display:block;margin-top:2px}
-.meter{height:3px;width:110px;background:var(--line);overflow:hidden;margin-left:auto;margin-top:8px}
-.meter i{display:block;height:100%;background:var(--red)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:18px 0 16px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
-.week span{display:grid;justify-items:center;gap:6px}.week .now{color:var(--ink)}
-.dot{width:14px;height:14px;border:1px solid var(--line);display:grid;place-items:center;font-size:0}
-.dot.on{background:var(--ink);border-color:var(--ink)}.now .dot{border-color:var(--red)}.now .dot.on{background:var(--red);border-color:var(--red)}
-.card{border-top:1px solid var(--line);padding-top:16px}
-.title{font:900 34px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;text-decoration:none;display:flex;justify-content:space-between;gap:10px}
-.title:hover{color:var(--red)}
-.meta{color:var(--gray);font-size:12px;display:flex;align-items:center;gap:8px;margin-top:8px;letter-spacing:.04em}
-.d{width:8px;height:8px;flex:none}
-.steps{display:flex;align-items:center;gap:8px;margin:16px 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
-.steps i{width:22px;height:3px;background:var(--line)}
-.steps i.done{background:var(--ink)}.steps i.cur{background:var(--red)}.steps i.bad{background:var(--red);opacity:.5}
+.panel{background:var(--card);border-radius:16px;padding:16px}
+h1{font:700 clamp(36px,10vw,48px)/1.05 ui-rounded,"SF Pro Rounded",-apple-system,Inter,sans-serif;margin:2px 0 0;display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:-.02em}
+.lab{color:var(--gray);font-size:13px;font-weight:500}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.lvl{text-align:right}.lvl b{font:600 22px/1.15 ui-rounded,"SF Pro Rounded",-apple-system,Inter,sans-serif;display:block}
+.meter{height:6px;width:110px;border-radius:3px;background:var(--fill);overflow:hidden;margin-left:auto;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:16px 0 0;font-size:12px;font-weight:500;color:var(--gray)}
+.week span{display:grid;justify-items:center;gap:6px}.week .now{color:var(--ink);font-weight:700}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.dot.on{background:var(--green)}.now .dot:not(.on){box-shadow:inset 0 0 0 2px var(--blue)}
+.card{margin-top:16px}
+.title{font-weight:700;font-size:22px;line-height:1.2;text-decoration:none;display:flex;justify-content:space-between;gap:10px;letter-spacing:-.01em}
+.title:hover{color:var(--blue)}
+.meta{color:var(--gray);font-size:13px;display:flex;align-items:center;gap:7px;margin-top:4px}
+.d{width:8px;height:8px;border-radius:50%;flex:none}
+.steps{display:flex;align-items:center;gap:5px;margin:14px 0 12px;font-size:13px;font-weight:600;color:var(--gray)}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--fill)}
+.steps i.done{background:var(--green)}.steps i.cur{background:var(--blue)}.steps i.bad{background:var(--red)}
+.steps span{margin-left:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:600 14px "Instrument Sans",sans-serif;letter-spacing:.02em;min-height:42px;padding:0 18px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--ink)}
-button.main{background:var(--red);border-color:var(--red);color:#fff;flex:1;text-transform:uppercase;letter-spacing:.08em}
-button.main:hover{background:#c41a23}
-button.icon{min-width:42px;padding:0}
+button{font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--fill);color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff;flex:1}
+button.icon{min-width:44px;padding:0;font-size:18px}
+button:active{opacity:.7}
 button:disabled{opacity:.35;cursor:default}
-button:focus-visible,textarea:focus,input:focus{outline:2px solid var(--red);outline-offset:2px}
-.note{font-size:12px;color:var(--gray);margin:10px 0 0;letter-spacing:.02em}
-.tabs{display:flex;gap:0;margin:26px 0 12px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;min-height:40px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);padding:0 14px}
-.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}
-label.f{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);margin:14px 0 6px}
-textarea,input[type=number]{width:100%;font:13px/1.55 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:0;padding:10px 12px;resize:vertical}
+button:focus-visible,textarea:focus,input:focus{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:1px}
+.note{font-size:13px;color:var(--gray);margin:10px 4px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:20px 0 12px;padding:2px;background:var(--fill);border-radius:9px}
+.tabs button{min-height:30px;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;font-weight:500;padding:0 8px}
+.tabs button[aria-selected=true]{background:light-dark(#FFFFFF,#636366);box-shadow:0 3px 8px #0000001F,0 3px 1px #0000000A;font-weight:600}
+section[id^=tab-]{background:var(--card);border-radius:16px;padding:14px 16px}
+label.f{display:block;font-size:13px;font-weight:500;color:var(--gray);margin:12px 4px 6px;text-transform:uppercase;letter-spacing:.02em;font-size:12px}
+textarea,input[type=number]{width:100%;font:13px/1.5 ui-monospace,"SF Mono","JetBrains Mono",monospace;color:var(--ink);background:var(--code);border:1px solid var(--sep);border-radius:10px;padding:10px 12px;resize:vertical}
 textarea::placeholder{color:var(--muted)}
-pre{background:var(--code);border:1px solid var(--line);padding:12px;font:12.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;overflow:auto;max-height:46vh;margin:10px 0 0}
-.q{list-style:none;padding:0;margin:10px 0}.q li{border-left:3px solid var(--red);padding:8px 12px;margin:6px 0;background:var(--code)}
-.flag{color:var(--red);font:12px "IBM Plex Mono",monospace;margin:6px 0}
-.del{color:var(--red)}.add{color:var(--ink)}
+pre{background:var(--code);border-radius:10px;padding:12px;font:12.5px/1.5 ui-monospace,"SF Mono","JetBrains Mono",monospace;overflow:auto;max-height:46vh;margin:10px 0 0}
+.q{list-style:none;padding:0;margin:10px 0}.q li{padding:10px 12px;margin:6px 0;background:var(--code);border-radius:10px;border-left:3px solid var(--orange)}
+.flag{color:var(--red);font-size:13px;margin:6px 0}
+.del{color:var(--red)}.add{color:var(--green)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-.verdicts{list-style:none;padding:0;margin:12px 0 0;font-family:"IBM Plex Mono",monospace;font-size:13px}.verdicts li{padding:4px 0;letter-spacing:.04em}
-.ok{color:var(--ink)}.ok::before{content:"■ "}.bad{color:var(--red)}.bad::before{content:"■ "}
-.next{list-style:none;padding:0;margin:0}.next li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.next a{text-decoration:none;font-weight:600;flex:1}.next a:hover{color:var(--red)}.next small{color:var(--muted);font:11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
-.foot{margin-top:28px;text-align:right;font:11px "IBM Plex Mono",monospace;letter-spacing:.3em;color:var(--muted)}
+.verdicts{list-style:none;padding:0;margin:12px 0 0;font-size:14px;font-weight:600}.verdicts li{padding:4px 0}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.next{list-style:none;padding:0;margin:-4px 0}.next li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--sep)}
+.next li:last-child{border-bottom:0}
+.next a{text-decoration:none;font-weight:500;flex:1}.next a::after{content:"›";float:right;color:var(--muted);font-size:20px;line-height:1}
+.next small{color:var(--gray);font-size:12px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <main>
   <div class="bar">
-    <span class="brand">DAILY CP<i></i></span><span class="lab" id="app-state" style="margin-left:auto"></span>
+    <span class="brand">Daily CP</span><span class="lab" id="app-state" style="margin-left:auto"></span>
     <span class="row">
       <label class="lab" id="pinbox" hidden><input type="checkbox" id="pin"> Keep on top</label>
       <button type="button" id="install" hidden>Install as app</button>
     </span>
   </div>
 
+  <div class="panel">
   <section class="hero">
     <div>
       <div class="lab" id="streak-lab">Streak</div>
-      <h1><svg id="flame" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" style="margin-bottom:4px"><path fill="currentColor" d="M12 2c2.5 3.2 5.5 5.9 5 10-.4 3.3-2.6 6-5 6s-5.6-1.6-5.8-5.2C6 10.2 7.8 8.6 9 7.4c.3 1.9 1.1 2.8 2 3.2C10.4 7.5 11 4.6 12 2Z"/></svg><span id="streak">0 days</span><span class="sq"></span></h1>
+      <h1><svg id="flame" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" style="margin-bottom:4px"><path fill="currentColor" d="M12 2c2.5 3.2 5.5 5.9 5 10-.4 3.3-2.6 6-5 6s-5.6-1.6-5.8-5.2C6 10.2 7.8 8.6 9 7.4c.3 1.9 1.1 2.8 2 3.2C10.4 7.5 11 4.6 12 2Z"/></svg><span id="streak">0 days</span></h1>
     </div>
     <div class="lvl"><span class="lab" id="level">Level 1</span><b id="xp">0 XP</b><div class="meter"><i id="lvlbar" style="width:0"></i></div></div>
   </section>
   <div class="week" id="week" aria-label="This week"></div>
+  </div>
 
-  <section class="card" id="card">
-    <a class="title" id="ptitle" href="#" target="_blank" rel="noopener"><span id="ptext">Loading…</span><span aria-hidden="true" style="font:400 20px 'IBM Plex Mono'">↗</span></a>
+  <section class="card panel" id="card">
+    <a class="title" id="ptitle" href="#" target="_blank" rel="noopener"><span id="ptext">Loading…</span><span aria-hidden="true" style="color:var(--muted);font-size:20px">↗</span></a>
     <div class="meta"><span class="d" id="pdot"></span><span id="pmeta"></span></div>
     <div class="steps" id="steps" aria-live="polite"></div>
     <div class="row">
       <button type="button" class="main" id="mainb">Steps done</button>
       <button type="button" id="second">Skip</button>
-      <button type="button" class="icon" id="undo" aria-label="Undo" title="Undo">↶</button>
+      <button type="button" class="icon" id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     </div>
     <p class="note" id="cardnote"></p>
   </section>
@@ -137,7 +143,6 @@ pre{background:var(--code);border:1px solid var(--line);padding:12px;font:12.5px
   </section>
 
   <section id="tab-next" hidden><ul class="next" id="nextlist"></ul></section>
-  <p class="foot">THE WORK RUNS ITSELF.</p>
 </main>
 
 <script>
@@ -213,8 +218,8 @@ const ROAD = [
 const urlOf = p => (p[0] === "lc" ? "https://leetcode.com/problems/" + p[1] + "/" : "https://codeforces.com/problemset/problem/" + p[1]);
 const xpOf = p => (p[0] === "lc" ? { Easy: 10, Medium: 20, Hard: 40 }[p[3]] : Math.round(10 + (p[3] - 800) / 40));
 const metaOf = p => (p[0] === "lc" ? "LeetCode · " : "Codeforces · ") + p[3];
-// Difficulty in the brand's two colours: brighter bone as it gets harder, red for the hardest.
-const toneOf = p => { const k = p[0] === "lc" ? { Easy: 0, Medium: 1, Hard: 3 }[p[3]] : p[3] < 1200 ? 0 : p[3] < 1500 ? 1 : p[3] < 1800 ? 2 : 3; return ["#F2EDE659", "#F2EDE6A6", "#F2EDE6", "#E0202A"][k]; };
+// Difficulty colours as each site shows them: LeetCode easy, medium, hard; Codeforces rating bands.
+const toneOf = p => p[0] === "lc" ? { Easy: "#34C759", Medium: "#FF9500", Hard: "#FF3B30" }[p[3]] : p[3] < 1200 ? "#8E8E93" : p[3] < 1400 ? "#34C759" : p[3] < 1600 ? "#30B0C7" : p[3] < 1900 ? "#007AFF" : "#AF52DE";
 const STAGES = ["Plan steps", "Translate", "Run samples", "Submit"], CAUSES = ["Wrong idea", "Missed case", "Too slow", "Translation"];
 const isManual = pos => pos === 0 || ROAD[pos]?.[4] !== ROAD[pos - 1]?.[4] || (pos + 1) % 5 === 0;
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
@@ -253,8 +258,8 @@ function render() {
   const d = today(), st = streak(), r = ROAD[S.pos], p = cur(), man = isManual(S.pos), solvedToday = S.log[d]?.n ?? 0;
   $("streak").textContent = st + (st === 1 ? " day" : " days");
   $("streak-lab").textContent = solvedToday ? (solvedToday > 1 ? solvedToday + " solved today" : "Solved today") : "Streak";
-  $("streak-lab").style.color = solvedToday ? "var(--red)" : "";
-  $("flame").style.color = st ? "var(--red)" : "var(--muted)";
+  $("streak-lab").style.color = solvedToday ? "var(--green)" : "";
+  $("flame").style.color = st ? "var(--orange)" : "var(--muted)";
   $("level").textContent = "Level " + (Math.floor(S.xp / 100) + 1); $("xp").textContent = S.xp + " XP"; $("lvlbar").style.width = (S.xp % 100) + "%";
   const mon = (new Date().getDay() + 6) % 7, names = ["M", "T", "W", "T", "F", "S", "S"];
   $("week").replaceChildren(...names.map((n, i) => { const day = d - mon + i, on = !!S.log[day]?.done, s = document.createElement("span");
@@ -399,12 +404,12 @@ $("runb").onclick = async () => {
 // ---------- desktop: install button, icon, keep-on-top, tray ----------
 function icon(size, mono) {
   const cv = Object.assign(document.createElement("canvas"), { width: size, height: size }), g = cv.getContext("2d"), s = size / 256;
-  if (!mono) { g.fillStyle = "#050505"; g.beginPath(); g.roundRect(0, 0, size, size, 48 * s); g.fill(); }
-  g.fillStyle = mono ? "#000" : "#F2EDE6";
+  if (!mono) { const gr = g.createLinearGradient(0, 0, 0, size); gr.addColorStop(0, "#FFB340"); gr.addColorStop(1, "#FF6A00"); g.fillStyle = gr; g.beginPath(); g.roundRect(0, 0, size, size, 58 * s); g.fill(); }
+  g.fillStyle = mono ? "#000" : "#FFFFFF";
   g.beginPath(); g.moveTo(128 * s, 36 * s); g.bezierCurveTo(176 * s, 92 * s, 204 * s, 128 * s, 196 * s, 168 * s); g.bezierCurveTo(188 * s, 212 * s, 156 * s, 228 * s, 128 * s, 228 * s);
   g.bezierCurveTo(96 * s, 228 * s, 62 * s, 208 * s, 60 * s, 168 * s); g.bezierCurveTo(58 * s, 136 * s, 80 * s, 112 * s, 96 * s, 96 * s); g.bezierCurveTo(100 * s, 124 * s, 112 * s, 136 * s, 124 * s, 140 * s);
   g.bezierCurveTo(116 * s, 100 * s, 120 * s, 64 * s, 128 * s, 36 * s); g.fill();
-  if (!mono) { g.fillStyle = "#E0202A"; g.fillRect(180 * s, 196 * s, 36 * s, 36 * s); }
+
   return cv.toDataURL("image/png");
 }
 function tray() {
@@ -427,7 +432,7 @@ async function startDesktop() {
   desktop.app.dock.setIcon(icon(256)).catch(() => {});
   let pin = false; try { pin = localStorage.getItem("cpdaily:pin") === "1"; } catch {}
   $("pin").checked = pin; $("pinbox").hidden = false;
-  desktop.window.setOptions({ width: 460, height: 820, minWidth: 360, minHeight: 520, backgroundColor: "#050505", ...(pin ? { alwaysOnTop: true } : {}) }).catch(() => {});
+  desktop.window.setOptions({ width: 460, height: 820, minWidth: 360, minHeight: 520,  ...(pin ? { alwaysOnTop: true } : {}) }).catch(() => {});
   $("pin").onchange = () => { try { localStorage.setItem("cpdaily:pin", $("pin").checked ? "1" : "0"); } catch {} location.reload(); };
   $("app-state").textContent = "";
   tray();
