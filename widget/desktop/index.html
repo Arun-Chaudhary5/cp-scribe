@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily CP Problem</title>
+<meta name="claude:search" content="A desktop practice widget for competitive programming: one real LeetCode or Codeforces problem a day from a topic roadmap, with a streak, XP, a week view and cp-scribe's practice stages. It has a built-in translator that turns your numbered steps into C++, and in its desktop app it compiles and runs your samples locally. It looks like a compact sky-blue card with tabs.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "overlay", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#A5DDFE,#012A3E);--well:light-dark(#7DCFFE,#003A54);--ink:light-dark(#012333,#E5F4FE);--gray:light-dark(#012333BF,#E5F4FEB8);--muted:light-dark(#0123338A,#E5F4FE80);--green:light-dark(#0B5D2E,#6EE7A0);--red:light-dark(#8E1B1B,#FF9B9B);--fire:light-dark(#8A3300,#FFB070);--code:light-dark(#EAF7FF,#001D2C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+.bar{app-region:drag;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.bar button,.bar label{app-region:no-drag}
+a{color:inherit}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:0;display:flex;align-items:center;gap:8px}
+.lab{color:var(--gray);font-size:15px}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:4px}
+.lvl{text-align:right}.lvl b{font-size:20px;display:block}
+.meter{height:6px;width:96px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden;margin-left:auto;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--green)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:14px 0;font-size:13px;color:var(--muted)}
+.week span{display:grid;justify-items:center;gap:4px}.week .now{color:var(--ink);font-weight:800}
+.dot{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent);display:grid;place-items:center;color:var(--bg);font-size:12px}
+.dot.on{background:var(--green)}.now .dot:not(.on){outline:2px solid var(--ink);outline-offset:2px}
+.card{border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:14px}
+.title{font-size:22px;font-weight:800;line-height:1.2;text-decoration:none;display:flex;justify-content:space-between;gap:8px}
+.title:hover{text-decoration:underline}
+.meta{color:var(--gray);font-size:15px;display:flex;align-items:center;gap:6px;margin-top:4px}
+.d{width:9px;height:9px;border-radius:50%;flex:none}
+.steps{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:14px;font-weight:600;color:var(--gray)}
+.steps i{width:18px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.steps i.done{background:var(--green)}.steps i.cur{background:var(--ink)}.steps i.bad{background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px Nunito,ui-rounded,sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
+button.icon{min-width:40px;padding:0}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,textarea:focus,input:focus{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:13px;color:var(--gray);margin:8px 0 0}
+.tabs{display:flex;gap:6px;margin:20px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.tabs button{border:0;border-radius:10px 10px 0 0;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--well);font-weight:800}
+label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+textarea,input[type=number]{width:100%;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:10px;padding:8px 10px;resize:vertical}
+pre{background:var(--code);border-radius:10px;padding:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow:auto;max-height:46vh;margin:8px 0 0}
+.q{list-style:none;padding:0;margin:8px 0}.q li{border-left:4px solid var(--red);padding:6px 10px;margin:6px 0;background:var(--code);border-radius:0 8px 8px 0}
+.flag{color:var(--red);font-size:13px;margin:4px 0}
+.del{color:var(--red)}.add{color:var(--green)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.verdicts{list-style:none;padding:0;margin:10px 0 0}.verdicts li{font-weight:700;padding:4px 0}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.next{list-style:none;padding:0;margin:0}.next li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.next a{text-decoration:none;font-weight:600;flex:1}.next small{color:var(--gray)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <span class="lab" id="app-state">Daily CP Problem</span>
+    <span class="row">
+      <label class="lab" id="pinbox" hidden><input type="checkbox" id="pin"> Keep on top</label>
+      <button type="button" id="install" hidden>Install as app</button>
+    </span>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="lab" id="streak-lab">Streak</div>
+      <h1><svg id="flame" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2c2.5 3.2 5.5 5.9 5 10-.4 3.3-2.6 6-5 6s-5.6-1.6-5.8-5.2C6 10.2 7.8 8.6 9 7.4c.3 1.9 1.1 2.8 2 3.2C10.4 7.5 11 4.6 12 2Z"/></svg><span id="streak">0 days</span></h1>
+    </div>
+    <div class="lvl"><span class="lab" id="level">Level 1</span><b id="xp">0 XP</b><div class="meter"><i id="lvlbar" style="width:0"></i></div></div>
+  </section>
+  <div class="week" id="week" aria-label="This week"></div>
+
+  <section class="card" id="card">
+    <a class="title" id="ptitle" href="#" target="_blank" rel="noopener"><span id="ptext">Loading…</span><span aria-hidden="true">↗</span></a>
+    <div class="meta"><span class="d" id="pdot"></span><span id="pmeta"></span></div>
+    <div class="steps" id="steps" aria-live="polite"></div>
+    <div class="row">
+      <button type="button" class="main" id="mainb">Steps done</button>
+      <button type="button" id="second">Skip</button>
+      <button type="button" class="icon" id="undo" aria-label="Undo" title="Undo">↶</button>
+    </div>
+    <p class="note" id="cardnote"></p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="tr">Translate</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="run">Run samples</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="next">Up next</button>
+  </div>
+
+  <section id="tab-tr">
+    <p class="note">Only these three fields go to Claude: never the problem's name, link, statement or samples.</p>
+    <label class="f" for="inp">Input format</label><textarea id="inp" rows="2" placeholder="First line: n and k. Second line: n integers."></textarea>
+    <label class="f" for="outf">Output format</label><textarea id="outf" rows="1" placeholder="One integer."></textarea>
+    <label class="f" for="stepsin">Your steps, numbered. Name every type and container.</label>
+    <textarea id="stepsin" rows="7" placeholder="1. Read n as int and k as long long.&#10;2. ..."></textarea>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="gap">Gap check</button>
+      <button type="button" class="main" id="trb">Translate</button>
+      <button type="button" id="fixb">Fix syntax</button>
+    </div>
+    <p class="note" id="trst"></p>
+    <ul class="q" id="qs"></ul>
+    <div id="codebox" hidden><div class="row"><button type="button" id="copy">Copy code</button><button type="button" id="usecode">Use in Run samples</button></div><pre><code id="code"></code></pre><div id="flags"></div></div>
+  </section>
+
+  <section id="tab-run" hidden>
+    <p class="note" id="runnote">Compiles with g++ on this laptop and runs your samples. You see only the verdict. The samples never go to Claude.</p>
+    <label class="f" for="src">C++ code <span class="lab">(your own on manual problems)</span></label>
+    <textarea id="src" rows="8" placeholder="#include &lt;bits/stdc++.h&gt;..."></textarea>
+    <div id="samples"></div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" id="addsample">Add sample</button>
+      <label class="lab">Time limit <input type="number" id="tl" value="2" min="1" max="10" style="width:64px"> s</label>
+      <button type="button" class="main" id="runb">Run</button>
+    </div>
+    <ul class="verdicts" id="verdicts"></ul>
+  </section>
+
+  <section id="tab-next" hidden><ul class="next" id="nextlist"></ul></section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TOPICS = ["Warm-up", "Arrays & hashing", "Prefix sums", "Two pointers", "Sliding window", "Stack", "Binary search", "Linked list", "Math", "Greedy & sorting", "Trees", "Heaps", "Backtracking", "Graphs", "DSU & paths", "DP", "Bits & tries", "Range queries"];
+const ROAD = [
+  ["cf", "4/A", "Watermelon", 800, 0], ["cf", "71/A", "Way Too Long Words", 800, 0], ["cf", "231/A", "Team", 800, 0], ["cf", "158/A", "Next Round", 800, 0],
+  ["cf", "282/A", "Bit++", 800, 0], ["cf", "50/A", "Domino piling", 800, 0], ["cf", "263/A", "Beautiful Matrix", 800, 0], ["cf", "112/A", "Petya and Strings", 800, 0],
+  ["cf", "339/A", "Helpful Maths", 800, 0], ["cf", "281/A", "Word Capitalization", 800, 0], ["cf", "236/A", "Boy or Girl", 800, 0], ["cf", "266/A", "Stones on the Table", 800, 0],
+  ["cf", "546/A", "Soldier and Bananas", 800, 0], ["cf", "977/A", "Wrong Subtraction", 800, 0], ["cf", "791/A", "Bear and Big Brother", 800, 0], ["cf", "69/A", "Young Physicist", 1000, 0],
+  ["cf", "118/A", "String Task", 1000, 0], ["cf", "1/A", "Theatre Square", 1000, 0], ["lc", "two-sum", "Two Sum", "Easy", 1], ["lc", "contains-duplicate", "Contains Duplicate", "Easy", 1],
+  ["lc", "valid-anagram", "Valid Anagram", "Easy", 1], ["lc", "majority-element", "Majority Element", "Easy", 1], ["lc", "longest-common-prefix", "Longest Common Prefix", "Easy", 1],
+  ["lc", "group-anagrams", "Group Anagrams", "Medium", 1], ["lc", "top-k-frequent-elements", "Top K Frequent Elements", "Medium", 1], ["lc", "product-of-array-except-self", "Product of Array Except Self", "Medium", 1],
+  ["lc", "valid-sudoku", "Valid Sudoku", "Medium", 1], ["lc", "sort-colors", "Sort Colors", "Medium", 1], ["lc", "rotate-array", "Rotate Array", "Medium", 1],
+  ["lc", "longest-consecutive-sequence", "Longest Consecutive Sequence", "Medium", 1], ["cf", "4/C", "Registration System", 1300, 1], ["lc", "first-missing-positive", "First Missing Positive", "Hard", 1],
+  ["lc", "range-sum-query-immutable", "Range Sum Query - Immutable", "Easy", 2], ["lc", "subarray-sum-equals-k", "Subarray Sum Equals K", "Medium", 2], ["lc", "range-sum-query-2d-immutable", "Range Sum Query 2D - Immutable", "Medium", 2],
+  ["lc", "continuous-subarray-sum", "Continuous Subarray Sum", "Medium", 2], ["cf", "313/B", "Ilya and Queries", 1100, 2], ["cf", "1398/C", "Good Subarrays", 1600, 2],
+  ["cf", "466/C", "Number of Ways", 1700, 2], ["lc", "valid-palindrome", "Valid Palindrome", "Easy", 3], ["lc", "move-zeroes", "Move Zeroes", "Easy", 3], ["lc", "remove-duplicates-from-sorted-array", "Remove Duplicates from Sorted Array", "Easy", 3],
+  ["lc", "two-sum-ii-input-array-is-sorted", "Two Sum II - Input Array Is Sorted", "Medium", 3], ["lc", "3sum", "3Sum", "Medium", 3], ["lc", "4sum", "4Sum", "Medium", 3],
+  ["lc", "container-with-most-water", "Container With Most Water", "Medium", 3], ["lc", "trapping-rain-water", "Trapping Rain Water", "Hard", 3], ["cf", "6/C", "Alice, Bob and Chocolate", 1200, 3],
+  ["cf", "1006/C", "Three Parts of the Array", 1200, 3], ["cf", "279/B", "Books", 1400, 3], ["lc", "best-time-to-buy-and-sell-stock", "Best Time to Buy and Sell Stock", "Easy", 4],
+  ["lc", "longest-substring-without-repeating-characters", "Longest Substring Without Repeating Characters", "Medium", 4], ["lc", "minimum-size-subarray-sum", "Minimum Size Subarray Sum", "Medium", 4],
+  ["lc", "longest-repeating-character-replacement", "Longest Repeating Character Replacement", "Medium", 4], ["lc", "permutation-in-string", "Permutation in String", "Medium", 4],
+  ["lc", "minimum-window-substring", "Minimum Window Substring", "Hard", 4], ["lc", "sliding-window-maximum", "Sliding Window Maximum", "Hard", 4], ["lc", "valid-parentheses", "Valid Parentheses", "Easy", 5],
+  ["lc", "min-stack", "Min Stack", "Medium", 5], ["lc", "evaluate-reverse-polish-notation", "Evaluate Reverse Polish Notation", "Medium", 5], ["lc", "generate-parentheses", "Generate Parentheses", "Medium", 5],
+  ["lc", "daily-temperatures", "Daily Temperatures", "Medium", 5], ["lc", "car-fleet", "Car Fleet", "Medium", 5], ["lc", "largest-rectangle-in-histogram", "Largest Rectangle in Histogram", "Hard", 5],
+  ["cf", "5/C", "Longest Regular Bracket Sequence", 1900, 5], ["lc", "binary-search", "Binary Search", "Easy", 6], ["lc", "search-a-2d-matrix", "Search a 2D Matrix", "Medium", 6],
+  ["lc", "find-first-and-last-position-of-element-in-sorted-array", "Find First and Last Position of Element in Sorted Array", "Medium", 6], ["lc", "koko-eating-bananas", "Koko Eating Bananas", "Medium", 6],
+  ["lc", "find-minimum-in-rotated-sorted-array", "Find Minimum in Rotated Sorted Array", "Medium", 6], ["lc", "search-in-rotated-sorted-array", "Search in Rotated Sorted Array", "Medium", 6],
+  ["lc", "time-based-key-value-store", "Time Based Key-Value Store", "Medium", 6], ["cf", "706/B", "Interesting drink", 1100, 6], ["cf", "1201/C", "Maximum Median", 1400, 6],
+  ["cf", "812/C", "Sagheer and Nubian Market", 1500, 6], ["lc", "median-of-two-sorted-arrays", "Median of Two Sorted Arrays", "Hard", 6], ["lc", "reverse-linked-list", "Reverse Linked List", "Easy", 7],
+  ["lc", "merge-two-sorted-lists", "Merge Two Sorted Lists", "Easy", 7], ["lc", "linked-list-cycle", "Linked List Cycle", "Easy", 7], ["lc", "reorder-list", "Reorder List", "Medium", 7],
+  ["lc", "remove-nth-node-from-end-of-list", "Remove Nth Node From End of List", "Medium", 7], ["lc", "add-two-numbers", "Add Two Numbers", "Medium", 7], ["lc", "copy-list-with-random-pointer", "Copy List with Random Pointer", "Medium", 7],
+  ["lc", "lru-cache", "LRU Cache", "Medium", 7], ["lc", "merge-k-sorted-lists", "Merge k Sorted Lists", "Hard", 7], ["lc", "reverse-nodes-in-k-group", "Reverse Nodes in k-Group", "Hard", 7],
+  ["lc", "happy-number", "Happy Number", "Easy", 8], ["cf", "26/A", "Almost Prime", 900, 8], ["cf", "579/A", "Raising Bacteria", 1000, 8], ["lc", "powx-n", "Pow(x, n)", "Medium", 8],
+  ["lc", "count-primes", "Count Primes", "Medium", 8], ["cf", "230/B", "T-primes", 1300, 8], ["cf", "1294/C", "Product of Three Numbers", 1300, 8], ["cf", "1360/D", "Buying Shovels", 1300, 8],
+  ["lc", "jump-game", "Jump Game", "Medium", 9], ["lc", "jump-game-ii", "Jump Game II", "Medium", 9], ["lc", "gas-station", "Gas Station", "Medium", 9], ["lc", "partition-labels", "Partition Labels", "Medium", 9],
+  ["lc", "merge-intervals", "Merge Intervals", "Medium", 9], ["lc", "insert-interval", "Insert Interval", "Medium", 9], ["lc", "non-overlapping-intervals", "Non-overlapping Intervals", "Medium", 9],
+  ["cf", "489/C", "Given Length and Sum of Digits...", 1400, 9], ["cf", "1324/D", "Pair of Topics", 1400, 9], ["cf", "545/C", "Woodcutters", 1500, 9], ["lc", "invert-binary-tree", "Invert Binary Tree", "Easy", 10],
+  ["lc", "maximum-depth-of-binary-tree", "Maximum Depth of Binary Tree", "Easy", 10], ["lc", "same-tree", "Same Tree", "Easy", 10], ["lc", "diameter-of-binary-tree", "Diameter of Binary Tree", "Easy", 10],
+  ["lc", "balanced-binary-tree", "Balanced Binary Tree", "Easy", 10], ["lc", "subtree-of-another-tree", "Subtree of Another Tree", "Easy", 10], ["lc", "binary-tree-level-order-traversal", "Binary Tree Level Order Traversal", "Medium", 10],
+  ["lc", "binary-tree-right-side-view", "Binary Tree Right Side View", "Medium", 10], ["lc", "count-good-nodes-in-binary-tree", "Count Good Nodes in Binary Tree", "Medium", 10],
+  ["lc", "validate-binary-search-tree", "Validate Binary Search Tree", "Medium", 10], ["lc", "kth-smallest-element-in-a-bst", "Kth Smallest Element in a BST", "Medium", 10],
+  ["lc", "lowest-common-ancestor-of-a-binary-search-tree", "Lowest Common Ancestor of a Binary Search Tree", "Medium", 10], ["lc", "construct-binary-tree-from-preorder-and-inorder-traversal", "Construct Binary Tree from Preorder and Inorder Traversal", "Medium", 10],
+  ["lc", "binary-tree-maximum-path-sum", "Binary Tree Maximum Path Sum", "Hard", 10], ["lc", "serialize-and-deserialize-binary-tree", "Serialize and Deserialize Binary Tree", "Hard", 10],
+  ["lc", "kth-largest-element-in-a-stream", "Kth Largest Element in a Stream", "Easy", 11], ["lc", "last-stone-weight", "Last Stone Weight", "Easy", 11], ["lc", "kth-largest-element-in-an-array", "Kth Largest Element in an Array", "Medium", 11],
+  ["lc", "k-closest-points-to-origin", "K Closest Points to Origin", "Medium", 11], ["lc", "task-scheduler", "Task Scheduler", "Medium", 11], ["lc", "find-median-from-data-stream", "Find Median from Data Stream", "Hard", 11],
+  ["lc", "subsets", "Subsets", "Medium", 12], ["lc", "permutations", "Permutations", "Medium", 12], ["lc", "combination-sum", "Combination Sum", "Medium", 12],
+  ["lc", "subsets-ii", "Subsets II", "Medium", 12], ["lc", "combination-sum-ii", "Combination Sum II", "Medium", 12], ["lc", "letter-combinations-of-a-phone-number", "Letter Combinations of a Phone Number", "Medium", 12],
+  ["lc", "word-search", "Word Search", "Medium", 12], ["lc", "palindrome-partitioning", "Palindrome Partitioning", "Medium", 12], ["lc", "n-queens", "N-Queens", "Hard", 12],
+  ["lc", "number-of-islands", "Number of Islands", "Medium", 13], ["lc", "max-area-of-island", "Max Area of Island", "Medium", 13], ["lc", "clone-graph", "Clone Graph", "Medium", 13],
+  ["lc", "rotting-oranges", "Rotting Oranges", "Medium", 13], ["lc", "surrounded-regions", "Surrounded Regions", "Medium", 13], ["lc", "pacific-atlantic-water-flow", "Pacific Atlantic Water Flow", "Medium", 13],
+  ["lc", "course-schedule", "Course Schedule", "Medium", 13], ["lc", "course-schedule-ii", "Course Schedule II", "Medium", 13], ["cf", "862/B", "Mahmoud and Ehab and the bipartiteness", 1300, 13],
+  ["cf", "520/B", "Two Buttons", 1400, 13], ["cf", "580/C", "Kefa and Park", 1500, 13], ["cf", "1176/E", "Cover it!", 1700, 13], ["lc", "word-ladder", "Word Ladder", "Hard", 13],
+  ["lc", "number-of-provinces", "Number of Provinces", "Medium", 14], ["lc", "redundant-connection", "Redundant Connection", "Medium", 14], ["cf", "277/A", "Learning Languages", 1400, 14],
+  ["cf", "1167/C", "News Distribution", 1400, 14], ["lc", "network-delay-time", "Network Delay Time", "Medium", 14], ["lc", "path-with-minimum-effort", "Path With Minimum Effort", "Medium", 14],
+  ["lc", "min-cost-to-connect-all-points", "Min Cost to Connect All Points", "Medium", 14], ["lc", "cheapest-flights-within-k-stops", "Cheapest Flights Within K Stops", "Medium", 14],
+  ["lc", "swim-in-rising-water", "Swim in Rising Water", "Hard", 14], ["cf", "20/C", "Dijkstra?", 1900, 14], ["cf", "25/D", "Roads not only in Berland", 1900, 14],
+  ["lc", "climbing-stairs", "Climbing Stairs", "Easy", 15], ["lc", "min-cost-climbing-stairs", "Min Cost Climbing Stairs", "Easy", 15], ["lc", "house-robber", "House Robber", "Medium", 15],
+  ["lc", "house-robber-ii", "House Robber II", "Medium", 15], ["lc", "unique-paths", "Unique Paths", "Medium", 15], ["lc", "decode-ways", "Decode Ways", "Medium", 15],
+  ["lc", "coin-change", "Coin Change", "Medium", 15], ["lc", "coin-change-ii", "Coin Change II", "Medium", 15], ["lc", "maximum-product-subarray", "Maximum Product Subarray", "Medium", 15],
+  ["lc", "word-break", "Word Break", "Medium", 15], ["lc", "longest-increasing-subsequence", "Longest Increasing Subsequence", "Medium", 15], ["lc", "longest-palindromic-substring", "Longest Palindromic Substring", "Medium", 15],
+  ["cf", "189/A", "Cut Ribbon", 1300, 15], ["cf", "1195/C", "Basketball Exercise", 1400, 15], ["cf", "455/A", "Boredom", 1500, 15], ["lc", "longest-common-subsequence", "Longest Common Subsequence", "Medium", 15],
+  ["lc", "target-sum", "Target Sum", "Medium", 15], ["lc", "partition-equal-subset-sum", "Partition Equal Subset Sum", "Medium", 15], ["lc", "edit-distance", "Edit Distance", "Medium", 15],
+  ["cf", "431/C", "k-Tree", 1600, 15], ["cf", "474/D", "Flowers", 1700, 15], ["lc", "burst-balloons", "Burst Balloons", "Hard", 15], ["lc", "regular-expression-matching", "Regular Expression Matching", "Hard", 15],
+  ["lc", "single-number", "Single Number", "Easy", 16], ["lc", "number-of-1-bits", "Number of 1 Bits", "Easy", 16], ["lc", "counting-bits", "Counting Bits", "Easy", 16],
+  ["lc", "reverse-bits", "Reverse Bits", "Easy", 16], ["lc", "missing-number", "Missing Number", "Easy", 16], ["lc", "sum-of-two-integers", "Sum of Two Integers", "Medium", 16],
+  ["cf", "1097/B", "Petr and a Combination Lock", 1200, 16], ["lc", "implement-trie-prefix-tree", "Implement Trie (Prefix Tree)", "Medium", 16], ["lc", "design-add-and-search-words-data-structure", "Design Add and Search Words Data Structure", "Medium", 16],
+  ["lc", "word-search-ii", "Word Search II", "Hard", 16], ["lc", "range-sum-query-mutable", "Range Sum Query - Mutable", "Medium", 17], ["cf", "339/D", "Xenia and Bit Operations", 1700, 17],
+  ["lc", "count-of-smaller-numbers-after-self", "Count of Smaller Numbers After Self", "Hard", 17], ["cf", "61/E", "Enemy is weak", 1900, 17],
+];
+const urlOf = p => (p[0] === "lc" ? "https://leetcode.com/problems/" + p[1] + "/" : "https://codeforces.com/problemset/problem/" + p[1]);
+const xpOf = p => (p[0] === "lc" ? { Easy: 10, Medium: 20, Hard: 40 }[p[3]] : Math.round(10 + (p[3] - 800) / 40));
+const metaOf = p => (p[0] === "lc" ? "LeetCode · " : "Codeforces · ") + p[3];
+const toneOf = p => p[0] === "lc" ? { Easy: "#2EAD66", Medium: "#E0A100", Hard: "#D93A3A" }[p[3]] : p[3] < 1200 ? "#8A96A3" : p[3] < 1400 ? "#2EAD66" : p[3] < 1600 ? "#16B4B4" : p[3] < 1900 ? "#4C6EF5" : "#A64DD8";
+const STAGES = ["Plan steps", "Translate", "Run samples", "Submit"], CAUSES = ["Wrong idea", "Missed case", "Too slow", "Translation"];
+const isManual = pos => pos === 0 || ROAD[pos]?.[4] !== ROAD[pos - 1]?.[4] || (pos + 1) % 5 === 0;
+const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+const fresh = pos => ({ pos, stage: 0, tries: 0, need: false, cause: 0, causes: [] });
+
+// ---------- state: saved per person in the artifact's private db, or this browser if db is missing ----------
+let S = { log: {}, xp: 0, pos: 0, last: null, prac: null, hist: [] }, db = null, docRef = null, loaded = false;
+const save = async () => {
+  try { localStorage.setItem("cpdaily", JSON.stringify(S)); } catch {}
+  if (docRef && loaded) try { await docRef.set(JSON.parse(JSON.stringify(S))); } catch (e) { $("app-state").textContent = "Not saved: " + (e?.message || e); }
+};
+const cur = () => (S.prac?.pos === S.pos ? S.prac : (S.prac = fresh(S.pos)));
+const snap = () => { const d = today(); S.last = { day: d, pos: S.pos, xp: S.xp, entry: S.log[d] ?? null, prac: JSON.parse(JSON.stringify(cur())), hist: S.hist.length }; };
+const streak = () => { const d = today(); let n = 0; for (let k = S.log[d]?.done ? d : d - 1; S.log[k]?.done && n < 3660; k--) n++; return n; };
+
+const act = {
+  next() { const p = cur(); if (!ROAD[S.pos] || p.need || p.stage >= 3) return; snap(); p.stage++; },
+  fail() { const p = cur(); if (p.need || p.stage < 2) return; snap(); p.tries++; p.need = true; p.cause = 0; },
+  cause() { const p = cur(); if (p.need) p.cause = (p.cause + 1) % CAUSES.length; },
+  record() { const p = cur(); if (!p.need) return; snap(); p.causes.push(CAUSES[p.cause]); p.need = false; p.stage = 0; },
+  solve() {
+    const d = today(), p = cur(), r = ROAD[S.pos]; if (!r || p.need || p.stage < 3) return; snap();
+    const gain = Math.round(xpOf(r) * (isManual(S.pos) ? 1.5 : 1)), e = S.log[d] ?? {};
+    S.log[d] = { done: true, n: (e.n ?? 0) + 1, xp: (e.xp ?? 0) + gain };
+    S.hist = [...S.hist, { d, m: isManual(S.pos) ? 1 : 0, tries: p.tries + 1, causes: p.causes }].slice(-400);
+    S.xp += gain; S.pos++; S.prac = fresh(S.pos);
+  },
+  skip() { if (!ROAD[S.pos]) return; snap(); S.pos++; S.prac = fresh(S.pos); },
+  restart() { snap(); S.pos = 0; S.prac = fresh(0); },
+  undo() { const l = S.last; if (!l || l.day !== today()) return; S.pos = l.pos; S.xp = l.xp; if (l.entry) S.log[l.day] = l.entry; else delete S.log[l.day]; S.prac = l.prac; S.hist = S.hist.slice(0, l.hist); S.last = null; },
+};
+const run = name => { act[name](); render(); save(); };
+
+// ---------- render ----------
+function render() {
+  const d = today(), st = streak(), r = ROAD[S.pos], p = cur(), man = isManual(S.pos), solvedToday = S.log[d]?.n ?? 0;
+  $("streak").textContent = st + (st === 1 ? " day" : " days");
+  $("streak-lab").textContent = solvedToday ? (solvedToday > 1 ? solvedToday + " solved today" : "Solved today") : "Streak";
+  $("streak-lab").style.color = solvedToday ? "var(--green)" : "";
+  $("flame").style.color = st ? "var(--fire)" : "var(--muted)";
+  $("level").textContent = "Level " + (Math.floor(S.xp / 100) + 1); $("xp").textContent = S.xp + " XP"; $("lvlbar").style.width = (S.xp % 100) + "%";
+  const mon = (new Date().getDay() + 6) % 7, names = ["M", "T", "W", "T", "F", "S", "S"];
+  $("week").replaceChildren(...names.map((n, i) => { const day = d - mon + i, on = !!S.log[day]?.done, s = document.createElement("span");
+    s.className = day === d ? "now" : ""; s.setAttribute("aria-label", n + (on ? ", solved" : ""));
+    s.append(n, Object.assign(document.createElement("i"), { className: "dot" + (on ? " on" : ""), textContent: on ? "✓" : "" })); return s; }));
+  if (!r) {
+    $("ptext").textContent = "Roadmap done"; $("ptitle").removeAttribute("href"); $("pmeta").textContent = ROAD.length + " problems cleared"; $("pdot").style.background = "transparent";
+    $("steps").textContent = ""; $("mainb").textContent = "Start again"; $("mainb").dataset.a = "restart"; $("second").hidden = true;
+  } else {
+    $("second").hidden = false;
+    $("ptext").textContent = r[2]; $("ptitle").href = urlOf(r); $("pdot").style.background = toneOf(r);
+    $("pmeta").textContent = metaOf(r) + (man ? " · Manual" : "") + " · +" + Math.round(xpOf(r) * (man ? 1.5 : 1)) + " XP · " + TOPICS[r[4]];
+    $("steps").replaceChildren(...[0, 1, 2, 3].map(k => Object.assign(document.createElement("i"), { className: k < p.stage ? "done" : k === p.stage ? (p.need ? "bad" : "cur") : "" })),
+      Object.assign(document.createElement("span"), { textContent: p.need ? "Why did it fail?" : (p.stage + 1) + "/4 " + (p.stage === 1 && man ? "Write the C++ yourself" : STAGES[p.stage]) + (p.tries ? " · try " + (p.tries + 1) : "") }));
+    const [label, a] = p.need ? ["Save cause", "record"] : [["Steps done", man ? "Code written" : "Translated", "Samples OK", "Accepted"][p.stage], p.stage < 3 ? "next" : "solve"];
+    $("mainb").textContent = label; $("mainb").dataset.a = a;
+    const [l2, a2] = p.need ? [CAUSES[p.cause] + " ↻", "cause"] : p.stage >= 2 ? ["Failed", "fail"] : ["Skip", "skip"];
+    $("second").textContent = l2; $("second").dataset.a = a2;
+  }
+  $("undo").disabled = !(S.last?.day === d);
+  $("cardnote").textContent = r && man ? "Manual problem: write the C++ yourself. You can still check it in Run samples." : "";
+  const mine = S.hist.filter(h => h.m && new Date(h.d * 864e5).getUTCMonth() === new Date().getMonth());
+  if (mine.length) $("cardnote").textContent += (r && man ? " " : "") + "Manual this month: " + mine.length + " solved, " + (mine.reduce((s, h) => s + h.tries, 0) / mine.length).toFixed(1) + " tries each.";
+  $("nextlist").replaceChildren(...ROAD.slice(S.pos + 1, S.pos + 13).map(q => { const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("span"), { className: "d", style: "background:" + toneOf(q) }), Object.assign(document.createElement("a"), { href: urlOf(q), target: "_blank", rel: "noopener", textContent: q[2] }),
+      Object.assign(document.createElement("small"), { textContent: TOPICS[q[4]] })); return li; }));
+  tray();
+}
+$("mainb").onclick = () => run($("mainb").dataset.a);
+$("second").onclick = () => run($("second").dataset.a);
+$("undo").onclick = () => run("undo");
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  ["tr", "run", "next"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+});
+
+// ---------- translator: the same rules as cp-scribe's ----------
+const TRANSCRIBER = "You are a transcriber, not a solver. Turn the numbered steps into C++17 that does exactly what they say, including anything wrong, slow or incomplete. Do not add, remove, reorder or improve any logic. Do not add special cases, bounds checks or faster data structures that the steps do not name. Choose a type or container only if the steps name it; otherwise ask. If a step can be read in two ways, reply only with a question. Do not comment on whether the approach is right. Label every block with its step number.";
+const TASK = "Transcribe these steps into one complete C++17 program.\nReply in exactly one of two ways:\nA) If any step can be read in two ways, or needs a type or container the steps do not name: reply ONLY with lines that start with 'QUESTION: '. No code.\nB) Otherwise: reply ONLY with one ```cpp code block. Put a comment '// step N' on its own line before the code of step N. Includes, 'using namespace std;', 'int main() {', closing braces, 'return 0;' and input/output speed-up lines need no label.\n\n";
+const GAP = "You review a list of numbered steps that someone will have transcribed into C++17. You list only what is too vague to code, as questions. You must not suggest algorithms, data structures, fixes or edge cases, and you must not say whether the approach is right.\n\nList only what is too vague to code, as questions. One per line, each starting with 'QUESTION: '. If nothing is too vague, reply with exactly: NONE\n\n";
+const FIX = "You fix C++17 compile errors. Fix syntax only: typos, missing semicolons, missing includes, wrong declarations. Do not change logic, types, containers, loop bounds, conditions or the order of operations. Keep every '// step N' comment. If the error cannot be fixed without changing logic, reply only with 'QUESTION: ' lines.\n\nFix only the syntax so this compiles. Reply ONLY with one ```cpp code block.\n\n";
+let sample = null, code = "", lastErr = "", busy = false;
+const stepList = () => $("stepsin").value.split("\n").map(s => s.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+const view = () => "INPUT FORMAT:\n" + $("inp").value.trim() + "\n\nOUTPUT FORMAT:\n" + $("outf").value.trim() + "\n\nSTEPS:\n" + stepList().map((s, i) => (i + 1) + ". " + s).join("\n") + "\n";
+const qsOf = t => [...t.matchAll(/^\s*QUESTION:\s*(.+)$/gm)].map(m => m[1].trim());
+const codeOf = t => (t.match(/```(?:cpp|c\+\+|cc)?\s*\n([\s\S]*?)```/i) || [])[1];
+const OK = /^\s*(#include\b.*|using\s+namespace\s+std\s*;|int\s+main\s*\(.*\)\s*\{?|[{}]\s*;?|return\s+0\s*;|ios(_base)?::sync_with_stdio\(\s*(false|0)\s*\)\s*;.*|(std::)?cin\.tie\(.*\)\s*;.*|\/\/.*|\/\*.*\*\/|)\s*$/;
+function flags(src, n) {
+  const out = [], seen = new Set(); let c = null;
+  src.split("\n").forEach((line, i) => { const m = line.match(/\/\/\s*step\s+(\d+)\b/i);
+    if (m) { c = +m[1]; seen.add(c); if (c < 1 || c > n) out.push("Label for step " + c + ", but you have no step " + c); return; }
+    if (c === null && !OK.test(line)) out.push("Line " + (i + 1) + " matches none of your steps: " + line.trim()); });
+  for (let k = 1; k <= n; k++) if (!seen.has(k)) out.push("Step " + k + " has no labelled code");
+  return out;
+}
+function diff(a, b) {
+  a = a.split("\n"); b = b.split("\n");
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; }
+    else if (i < a.length && (j >= b.length || L[i + 1][j] >= L[i][j + 1])) out.push(["del", "- " + a[i++]]);
+    else out.push(["add", "+ " + b[j++]]);
+  }
+  return out;
+}
+const trSay = t => { $("trst").textContent = t; };
+function showCode(c, d) {
+  code = c; $("code").textContent = c; $("codebox").hidden = false; const box = $("flags"); box.replaceChildren();
+  if (d) { const pre = document.createElement("pre"); d.forEach(([k, t]) => pre.append(Object.assign(document.createElement("span"), { className: k, textContent: t + "\n" }))); box.append(pre); }
+  flags(c, stepList().length).forEach(f => box.append(Object.assign(document.createElement("p"), { className: "flag", textContent: "Flag: " + f })));
+}
+async function ask(prompt, what) {
+  if (busy) return null;
+  if (!sample) { trSay("This view can't ask Claude. Open the page in the Claude app or on claude.ai."); return null; }
+  if (!stepList().length || !$("inp").value.trim() || !$("outf").value.trim()) { trSay("Fill in both formats and at least one step."); return null; }
+  busy = true; ["gap", "trb", "fixb"].forEach(i => $(i).disabled = true); trSay(what + "…");
+  try { return (await sample(prompt, { modelTier: "default", cache: false })).text; }
+  catch (e) { trSay(e?.code === "rate_limited" ? "Claude is busy. Try again in a minute." : e?.code === "not_granted" ? "Asking Claude isn't allowed here." : "That didn't work: " + (e?.message || e)); return null; }
+  finally { busy = false; ["gap", "trb", "fixb"].forEach(i => $(i).disabled = false); }
+}
+const showQs = qs => $("qs").replaceChildren(...qs.map(q => Object.assign(document.createElement("li"), { textContent: q })));
+$("trb").onclick = async () => {
+  const t = await ask(TRANSCRIBER + "\n\n" + TASK + view(), "Translating"); if (t == null) return;
+  showQs([]); $("codebox").hidden = true; const qs = qsOf(t), c = codeOf(t);
+  if (qs.length || !c) { showQs(qs.length ? qs : ["No code and no question came back: " + t.slice(0, 300)]); trSay("The translator needs answers. Edit your steps."); return; }
+  showCode(c); trSay("Done. Check the flags, then run it.");
+};
+$("gap").onclick = async () => {
+  const t = await ask(GAP + view(), "Checking for gaps"); if (t == null) return;
+  $("codebox").hidden = true; if (t.trim().toUpperCase() === "NONE") { showQs([]); trSay("Nothing too vague to code."); return; }
+  const qs = qsOf(t); showQs(qs.length ? qs : [t.trim()]); trSay("Only questions, no hints.");
+};
+$("fixb").onclick = async () => {
+  if (!code) { trSay("Translate first."); return; }
+  if (!lastErr) { trSay("Run it first: the compile error from Run samples is used here."); return; }
+  const t = await ask(FIX + view() + "\nCODE:\n```cpp\n" + code + "```\n\nCOMPILER ERRORS:\n" + lastErr.slice(0, 4000), "Fixing syntax"); if (t == null) return;
+  const qs = qsOf(t), c = codeOf(t);
+  if (qs.length || !c) { showQs(qs.length ? qs : [t.slice(0, 300)]); trSay("It can't be fixed without changing logic."); return; }
+  const old = code; showQs([]); showCode(c, diff(old, c)); $("src").value = c; trSay("Syntax fixed. Check the diff.");
+};
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(code); trSay("Copied."); } catch { trSay("Copy was blocked: select the code and copy it."); } };
+$("usecode").onclick = () => { $("src").value = code; document.querySelector('[data-tab="run"]').click(); };
+
+// ---------- run samples locally (desktop app only) ----------
+let desktop = null;
+const sampleRow = (i = "", o = "") => { const w = document.createElement("div"); w.className = "pair";
+  w.innerHTML = '<label class="lab">Input<textarea rows="3" class="si"></textarea></label><label class="lab">Expected output<textarea rows="3" class="so"></textarea></label>';
+  w.querySelector(".si").value = i; w.querySelector(".so").value = o; $("samples").append(w); };
+sampleRow(); $("addsample").onclick = () => sampleRow();
+const sh = s => "'" + s.replace(/'/g, "'\\''") + "'";
+$("runb").onclick = async () => {
+  const out = $("verdicts"), put = (t, ok) => out.append(Object.assign(document.createElement("li"), { className: ok ? "ok" : "bad", textContent: t }));
+  out.replaceChildren();
+  if (!desktop?.childProcess) { put("Running needs the desktop app: install it from the Claude desktop app.", false); return; }
+  const src = $("src").value.trim(); if (!src) { put("Paste or translate some code first.", false); return; }
+  const pairs = [...document.querySelectorAll("#samples .pair")].map(w => [w.querySelector(".si").value, w.querySelector(".so").value]).filter(([i, o]) => i.trim() || o.trim());
+  const tl = Math.min(10, Math.max(1, +$("tl").value || 2));
+  $("runb").disabled = true; put("Compiling…", true);
+  try {
+    const dir = (await desktop.os.tmpdir()) + "/cpdaily-" + Date.now(); await desktop.fs.mkdir(dir, { recursive: true });
+    await desktop.fs.writeFile(dir + "/main.cpp", src, "utf8");
+    const c = await desktop.childProcess.exec("g++ -std=c++17 -O2 -o main main.cpp", { cwd: dir, timeout: 60000 });
+    out.replaceChildren();
+    if (c.code !== 0) { lastErr = c.stderr; put("Compile error", false); pre(c.stderr); return; }
+    lastErr = "";
+    if (!pairs.length) { put("Compiled. Add a sample to run it.", true); return; }
+    for (const [k, [inp, want]] of pairs.entries()) {
+      const t0 = performance.now();
+      // ulimit keeps memory at 512 MB; this is not a sandbox: the program runs as you
+      const r = await desktop.childProcess.exec("ulimit -v 524288; timeout " + tl + " ./main", { cwd: dir, input: inp, timeout: (tl + 3) * 1000 });
+      const v = r.code === 124 || r.signal ? "time limit" : r.code !== 0 ? "runtime error" : r.stdout.split(/\s+/).join(" ").trim() === want.split(/\s+/).join(" ").trim() ? "accepted" : "wrong answer";
+      put("Sample " + (k + 1) + ": " + v + (v === "accepted" ? " (" + Math.round(performance.now() - t0) + " ms)" : ""), v === "accepted");
+    }
+    desktop.fs.rm(dir, { recursive: true, force: true }).catch(() => {});   // the app's own temp folder
+  } catch (e) { out.replaceChildren(); put("Couldn't run: " + (e?.message || e), false); }
+  finally { $("runb").disabled = false; }
+  function pre(t) { out.append(Object.assign(document.createElement("pre"), { textContent: t.slice(0, 3000) })); }
+};
+
+// ---------- desktop: install button, icon, keep-on-top, tray ----------
+function icon(size, mono) {
+  const cv = Object.assign(document.createElement("canvas"), { width: size, height: size }), g = cv.getContext("2d"), s = size / 256;
+  if (!mono) { g.fillStyle = "#012A3E"; g.beginPath(); g.roundRect(0, 0, size, size, 56 * s); g.fill(); }
+  g.fillStyle = mono ? "#000" : "#FFB070";
+  g.beginPath(); g.moveTo(128 * s, 36 * s); g.bezierCurveTo(176 * s, 92 * s, 204 * s, 128 * s, 196 * s, 168 * s); g.bezierCurveTo(188 * s, 212 * s, 156 * s, 228 * s, 128 * s, 228 * s);
+  g.bezierCurveTo(96 * s, 228 * s, 62 * s, 208 * s, 60 * s, 168 * s); g.bezierCurveTo(58 * s, 136 * s, 80 * s, 112 * s, 96 * s, 96 * s); g.bezierCurveTo(100 * s, 124 * s, 112 * s, 136 * s, 124 * s, 140 * s);
+  g.bezierCurveTo(116 * s, 100 * s, 120 * s, 64 * s, 128 * s, 36 * s); g.fill();
+  if (!mono) { g.fillStyle = "#012A3E"; g.font = `800 ${56 * s}px Nunito, sans-serif`; g.textAlign = "center"; g.fillText("</>", 128 * s, 196 * s); }
+  return cv.toDataURL("image/png");
+}
+function tray() {
+  if (!desktop?.tray) return;
+  const r = ROAD[S.pos], st = streak();
+  desktop.tray.set({ icon: icon(64, true), title: st + "d", toolTip: r ? "Today: " + r[2] : "Roadmap done",
+    menu: [...(r ? [{ label: "Open " + r[2].slice(0, 40), href: urlOf(r) }] : []), { label: "Show window", click: () => desktop.window.show() }] }).catch(() => {});
+}
+async function startDesktop() {
+  desktop = await self.claude?.use?.("desktop");
+  if (!desktop?.fs) {
+    const st = await desktop?.install?.state?.().catch(() => "unavailable");
+    if (st === "available" || (st === "installed" && desktop.install.open)) {
+      const b = $("install"); b.hidden = false; b.textContent = st === "installed" ? "Open app" : "Install as app";
+      b.onclick = () => desktop.install[st === "installed" ? "open" : "request"]().catch(() => {});
+    }
+    $("runnote").textContent = "Running samples works in the desktop app: install it from the Claude desktop app. Here you can still translate.";
+    return;
+  }
+  desktop.app.dock.setIcon(icon(256)).catch(() => {});
+  let pin = false; try { pin = localStorage.getItem("cpdaily:pin") === "1"; } catch {}
+  $("pin").checked = pin; $("pinbox").hidden = false;
+  desktop.window.setOptions({ width: 460, height: 820, minWidth: 360, minHeight: 520, ...(pin ? { alwaysOnTop: true } : {}) }).catch(() => {});
+  $("pin").onchange = () => { try { localStorage.setItem("cpdaily:pin", $("pin").checked ? "1" : "0"); } catch {} location.reload(); };
+  $("app-state").textContent = "Daily CP Problem · desktop";
+  tray();
+}
+
+// ---------- boot ----------
+try { const v = JSON.parse(localStorage.getItem("cpdaily") || "null"); if (v) S = { ...S, ...v }; } catch {}
+render();
+self.claude?.use?.("sample")?.then(s => { sample = s; });
+startDesktop();
+(async () => {
+  db = await self.claude?.use?.("db"); const user = await self.claude?.use?.("user");
+  if (!db || !user) { loaded = true; return; }
+  const id = await user.id(); if (!id) { loaded = true; return; }
+  docRef = db.doc("data/users/" + id + "/state");
+  const timer = setTimeout(() => { $("app-state").textContent = "Saving on this device only"; }, 10000);
+  try { const snapd = await docRef.get(); clearTimeout(timer); if (snapd.exists) S = { ...S, ...snapd.data() }; loaded = true; render(); }
+  catch (e) { clearTimeout(timer); $("app-state").textContent = "Saving on this device only"; }
+})();
+}
+</script>
+</body>
+</html>

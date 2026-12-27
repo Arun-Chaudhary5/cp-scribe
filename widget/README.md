@@ -46,6 +46,22 @@ The translator page needs Claude to run it: it asks Claude through the Claude ar
 your own copy, ask Claude to publish `widget/translator/index.html` as an artifact with the
 `sample` capability, then put its link in `CLAUDE` in `widget.js`.
 
+## On your laptop: the desktop app
+
+`desktop/index.html` is the same practice tool as a small desktop app for Linux, macOS or
+Windows. It's a Claude artifact you install from the Claude desktop app (the artifact's menu,
+then **Install as app**). It has:
+
+- the roadmap, streak, XP, week and practice stages, as on the phone;
+- the **translator** built in (formats and steps only, never the problem itself);
+- **Run samples:** it compiles your code with `g++` on your laptop and runs your samples, showing
+  only the verdict. The samples never go to Claude. This needs the app's "full access"
+  permission, and it is **not a sandbox**: the program runs as you;
+- **Keep on top**, to float beside your editor, and a tray item with your streak.
+
+Your progress there is saved to your Claude account, so the desktop app and its claude.ai
+page share it. The iPhone widget keeps its own, separate progress.
+
 ## The roadmap
 
 | # | Topic | # | Topic |
