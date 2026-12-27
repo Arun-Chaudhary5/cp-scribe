@@ -1,0 +1,58 @@
+# An original example problem (not from any judge).
+name = "pair-count"
+topic = "hashing"
+time_limit = 1.0
+memory_limit = 256
+
+statement = """
+Given n integers and a target k, count the pairs of positions i < j with a_i + a_j = k.
+"""
+
+input_format = """
+First line: n and k. Second line: n integers between -1000000000 and 1000000000.
+"""
+
+output_format = """
+One integer.
+"""
+
+constraints = """
+1 <= n <= 200000, |k| <= 2000000000
+"""
+
+steps = [
+  "Read n as int and k as long long.",
+  "Create map<long long, long long> cnt and long long ans = 0.",
+  "For each of the n values: read it as long long v; add cnt[k - v] to ans; then add 1 to cnt[v].",
+  "Print ans.",
+]
+
+[[samples]]
+input = """
+4 5
+1 4 2 3
+"""
+output = """
+2
+"""
+
+[[samples]]
+input = """
+5 4
+2 2 2 2 2
+"""
+output = """
+10
+"""
+
+[stress]
+generator = [
+  "Create std::mt19937 rng seeded with std::stoul(argv[1]).",
+  "Set int n = rng() % 8 + 1 and long long k = (long long)(rng() % 11) - 5.",
+  "Print n and k on one line, then n values on the next line, each (long long)(rng() % 11) - 5, separated by spaces.",
+]
+brute = [
+  "Read n as int and k as long long, then the values into vector<long long> a.",
+  "Set long long ans = 0. For i from 0 to n-1 and j from i+1 to n-1: if a[i] + a[j] == k, add 1 to ans.",
+  "Print ans.",
+]
