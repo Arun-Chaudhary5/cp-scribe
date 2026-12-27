@@ -1,16 +1,16 @@
 {
- "skill": "f578aba9.27142c02",
+ "skill": "f578aba9.bc059d1c",
  "harness": "1.1",
  "name": "Daily CP Problem",
- "prompt": "An iPhone Home Screen widget for daily competitive programming practice. Not multiple-choice questions: real DSA and CP problems from LeetCode and Codeforces, arranged as a roadmap by topic, one a day. Solving adds XP and grows my streak. Show the streak, this week's days and progress. Make it feel rewarding, with an original design. Check every problem before including it. Update the UI, learning from iOS 27's widgets. The widget should have cp-scribe's features so one can practise solving directly through it: its stages, verdicts, failure causes, manual mode, and a link to translate steps in Claude Code.",
+ "prompt": "An iPhone Home Screen widget for daily competitive programming practice. Not multiple-choice questions: real DSA and CP problems from LeetCode and Codeforces, arranged as a roadmap by topic, one a day. Solving adds XP and grows my streak. Show the streak, this week's days and progress. Make it feel rewarding, with an original design. Check every problem before including it. Update the UI, learning from iOS 27's widgets. The widget should have cp-scribe's features so one can practise solving directly through it: its stages, verdicts, failure causes, manual mode, and a link to translate steps in Claude Code. Use Apple's UI style.",
  "look": {
   "level": 3,
   "style": "Verdict stamp",
   "idea": "Today's problem, streak and week at once",
   "hero": "Today's problem title, linked, with Solved; the streak in large",
   "archetype": "headline",
-  "palette": "light sky ground with deep blue ink, deep teal-blue with pale ink in dark mode; green for solved, flame for the streak, site difficulty colours",
-  "type": "rounded"
+  "palette": "Apple system style: white cards (#1C1C1E in dark mode), system blue buttons, green for solved, orange flame, site difficulty colours",
+  "type": "default (SF Pro)"
  },
  "hosts": [],
  "location": false,

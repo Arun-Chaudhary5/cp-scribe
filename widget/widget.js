@@ -4,8 +4,8 @@ const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o }), pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
   return { ground, well, ink, gray, accent, muted, t, second: (s, font = 15, o = {}) => t(s, font, "regular", { color: gray, ...o }),
-    main: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ground, { height: 40, padding: { horizontal: 16 }, background: ink, ...o, hidden: undefined })),
-    quiet: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ink, { height: 32, padding: { horizontal: 12 }, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o, hidden: undefined })),
+    main: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, "#FFFFFF", { height: 40, padding: { horizontal: 16 }, background: accent, ...o, hidden: undefined })),
+    quiet: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, accent, { height: 32, padding: { horizontal: 12 }, background: well, ...o, hidden: undefined })),
     round: (icon, label, action, args, o) => Button({ action, args, hidden: o?.hidden }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o, hidden: undefined })),
     root: { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, lineGap: 3, padding: 4, ...FULL } }; };
 const DAY = 86400000;
@@ -101,12 +101,13 @@ const urlOf = p => (p[0] === "lc" ? "https://leetcode.com/problems/" + p[1] + "/
 const xpOf = p => (p[0] === "lc" ? { Easy: 10, Medium: 20, Hard: 40 }[p[3]] : Math.round(10 + (p[3] - 800) / 40));
 const metaOf = (p, short) => (p[0] === "lc" ? (short ? "LC " : "LeetCode · ") + p[3] : (short ? "CF " : "Codeforces · ") + p[3]);
 const P = (light, dark) => ({ light, dark }), WIDE = { maxWidth: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const GREEN = P("#0B5D2E", "#6EE7A0"), FIRE = P("#8A3300", "#FFB070"), RED = P("#8E1B1B", "#FF9B9B");
+// Apple system colours, deepened in light mode where small text needs the contrast.
+const GREEN = P("#1E7B34", "#30D158"), FIRE = P("#C93400", "#FF9F0A"), RED = P("#D70015", "#FF453A");
 // Difficulty as colour, the way the two sites show it: LeetCode easy, medium, hard; Codeforces rating bands.
-const DIFF = { Easy: P("#0B6B3A", "#6EE7A0"), Medium: P("#8A5A00", "#FFCF5C"), Hard: P("#A01818", "#FF8A8A") };
-const band = r => (r < 1200 ? P("#4A5560", "#C6CFD8") : r < 1400 ? P("#0B6B3A", "#6EE7A0") : r < 1600 ? P("#006B6B", "#5CE1E6") : r < 1900 ? P("#1F3FBF", "#8FA8FF") : P("#7A1FA8", "#D89BFF"));
+const DIFF = { Easy: P("#248A3D", "#30D158"), Medium: P("#C93400", "#FF9F0A"), Hard: P("#D70015", "#FF453A") };
+const band = r => (r < 1200 ? P("#6C6C70", "#AEAEB2") : r < 1400 ? P("#248A3D", "#30D158") : r < 1600 ? P("#0071A4", "#64D2FF") : r < 1900 ? P("#0040DD", "#409CFF") : P("#8944AB", "#DA8FFF"));
 const tone = p => (p[0] === "lc" ? DIFF[p[3]] : band(p[3]));
-const S = system({ ground: P("#A5DDFE", "#012A3E"), well: P("#7DCFFE", "#003A54"), ink: P("#012333", "#E5F4FE"), gray: P("#012333BF", "#E5F4FEB8"), accent: P("#024E6E", "#85D2FE"), muted: P("#012333B8", "#E5F4FE9E") });
+const S = system({ ground: P("#FFFFFF", "#1C1C1E"), well: P("#F2F2F7", "#2C2C2E"), ink: P("#000000", "#FFFFFF"), gray: P("#3C3C43B3", "#EBEBF5B3"), accent: P("#0062CC", "#0A6CFF"), muted: P("#3C3C4399", "#EBEBF58C") });
 const { t, second, main, quiet, round, root, ground, ink, muted } = S;
 
 // The cp-scribe method, one problem at a time: write your steps, have them translated (or write the C++ yourself), run the samples, submit.
@@ -134,15 +135,15 @@ const mainOf = (n, short) => n.pr.need ? ["Save", "record"] : [short ? ["Planned
   : ["Steps done", n.manual ? "Written" : "Translated", "Samples OK", "Accepted"][n.pr.stage], n.pr.stage < 3 ? "next" : "solve"];
 const mainBtn = (n, o, short) => { const [label, action] = mainOf(n, short); return main(label, action, { day: n.d }, { ...WIDE, ...o }); };
 // The Translator button is always on the widget (medium and up); on manual problems the stage says to write the code yourself.
-const transPill = o => Link(CLAUDE, HStack({ spacing: 0, height: 32, padding: { horizontal: 12 }, clip: "capsule", border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o },
-  t("Translator", 13, "semibold", { maxWidth: "infinity", textAlign: "center", label: "Open the cp-scribe translator" })));
+const transPill = o => Link(CLAUDE, HStack({ spacing: 0, height: 32, padding: { horizontal: 12 }, clip: "capsule", background: S.well, ...o },
+  t("Translator", 13, "semibold", { color: S.accent, maxWidth: "infinity", textAlign: "center", label: "Open the cp-scribe translator" })));
 const secondBtn = (n, o) => n.pr.need ? quiet(CAUSES[n.pr.cause], "cause", undefined, { font: 13, ...o }) : n.pr.stage >= 2 ? quiet("Failed", "fail", { day: n.d }, { font: 13, ...o })
   : quiet("Skip", "skip", { day: n.d }, { font: 13, ...o });
 const undoBtn = n => round("arrow-bend-up-left", "Undo", "undo", undefined, { hidden: !n.canUndo });
 const stageName = n => (n.pr.need ? "Record cause" : n.pr.stage === 1 && n.manual ? "Write code" : STAGES[n.pr.stage]);
 const stageText = (n, short) => n.pr.need ? (short ? "Record" : "Why did it fail?") : short ? (n.manual ? "Manual " : "Step ") + (n.pr.stage + 1) + "/4"
   : (n.pr.stage + 1) + "/4 " + (n.pr.stage === 1 && n.manual ? "Write code" : STAGES[n.pr.stage]);
-const stepper = n => HStack({ spacing: 4, width: 76, label: "Step " + (n.pr.stage + 1) + " of 4" }, [0, 1, 2, 3].map(k => Capsule({ fill: k < n.pr.stage ? GREEN : k === n.pr.stage ? (n.pr.need ? RED : ink) : { color: ink, opacity: 0.18 }, width: 16, height: 6 })));
+const stepper = n => HStack({ spacing: 4, width: 76, label: "Step " + (n.pr.stage + 1) + " of 4" }, [0, 1, 2, 3].map(k => Capsule({ fill: k < n.pr.stage ? GREEN : k === n.pr.stage ? (n.pr.need ? RED : S.accent) : { color: ink, opacity: 0.18 }, width: 16, height: 6 })));
 const dot = (p, d = 8) => Circle({ fill: tone(p), width: d, height: d });
 const meta = (p, font, short, extra = "") => HStack({ spacing: 6 }, dot(p), second(metaOf(p, short) + extra, font));
 const restart = (n, o, short) => main(short ? "Restart" : "Start again", "restart", undefined, { ...WIDE, ...o });
@@ -153,7 +154,7 @@ const days = (n, ctx, size) => ZStack({ label: n.week.filter(n.markOf).length + 
     day === n.d && !n.markOf(day) ? Circle({ stroke: ink, lineWidth: 2, width: size + 6, height: size + 6 }) : null)))));
 
 function render(ctx) {
-  const n = now(ctx), f = ctx.family, p = n.p, col = { ...root, design: "rounded", align: "leading", spacing: 0 };
+  const n = now(ctx), f = ctx.family, p = n.p, col = { ...root, align: "leading", spacing: 0 };
   if (f === "small") {
     if (!p) return VStack(col, HStack(t("All done", 15, "semibold"), Spacer(), fire(n.st, 13)), second(ROAD.length + " cleared", 13, { padding: { top: 4 } }), Spacer(),
       HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, restart(n, { height: 32, font: 13 }, true), undoBtn(n)));
