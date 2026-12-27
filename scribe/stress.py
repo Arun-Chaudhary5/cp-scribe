@@ -5,7 +5,8 @@ from scribe import judge
 
 
 def run(sol: str, brute: str, gen: str, time_limit: float, memory_mb: int,
-        out_dir: Path, seed: int = 1, runs: int = 500) -> dict:
+        out_dir: Path, seed: int = 1, runs: int = 500,
+        float_tolerance: float | None = None) -> dict:
     """Returns {"result": "differ"|"passed"|"error", ...}. Never says why outputs differ."""
     built = {}
     for name, src in (("solution", sol), ("brute", brute), ("generator", gen)):
@@ -28,7 +29,7 @@ def run(sol: str, brute: str, gen: str, time_limit: float, memory_mb: int,
             bst, want, _ = judge.run(b, case, slow, memory_mb)
             if bst != judge.AC:
                 return {"result": "error", "message": f"brute force: {bst} at seed {k}"}
-            v = judge.verdict(s, case, want, time_limit, memory_mb)
+            v = judge.verdict(s, case, want, time_limit, memory_mb, float_tolerance)
             if v != judge.AC:
                 out_dir.mkdir(parents=True, exist_ok=True)
                 path = out_dir / f"seed-{k}.txt"

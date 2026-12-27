@@ -1,5 +1,6 @@
 """Problem files (TOML) and the one view of them the translator is allowed to see."""
 import hashlib
+import math
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -10,6 +11,7 @@ name = "{name}"
 topic = "{topic}"
 time_limit = 1.0      # seconds
 memory_limit = 256    # MB
+# float_tolerance = 1e-6  # uncomment for real-number answers (absolute or relative)
 
 statement = """
 """
@@ -59,6 +61,7 @@ class Problem:
     steps: list = field(default_factory=list)
     generator: list = field(default_factory=list)
     brute: list = field(default_factory=list)
+    float_tolerance: float | None = None
 
     @property
     def work_dir(self) -> Path:
@@ -73,6 +76,12 @@ def load(path) -> Problem:
     path = Path(path)
     d = tomllib.loads(path.read_text())
     stress = d.get("stress", {})
+    float_tolerance = d.get("float_tolerance")
+    if float_tolerance is not None:
+        if isinstance(float_tolerance, bool) or not isinstance(float_tolerance, (int, float)) \
+                or not math.isfinite(float_tolerance) or float_tolerance <= 0:
+            raise ValueError(f"{path}: float_tolerance must be a positive number")
+        float_tolerance = float(float_tolerance)
     p = Problem(
         path=path,
         name=d.get("name", path.stem),
@@ -87,6 +96,7 @@ def load(path) -> Problem:
         steps=[s.strip() for s in d.get("steps", []) if s.strip()],  # see check below
         generator=[s.strip() for s in stress.get("generator", []) if s.strip()],
         brute=[s.strip() for s in stress.get("brute", []) if s.strip()],
+        float_tolerance=float_tolerance,
     )
     if any("steps" in s for s in p.samples):
         raise ValueError(f"{path}: 'steps' is inside a [[samples]] table; move it above [[samples]]")
