@@ -1,0 +1,15 @@
+# keys and secrets
+.env
+.env.*
+*.key
+*secret*
+# your logs and state
+logs/
+# your own problems and generated code
+problems/
+.scribe/
+breaks/
+faithfulness/results/
+__pycache__/
+*.pyc
+*.egg-info/

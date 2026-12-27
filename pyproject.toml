@@ -1,0 +1,13 @@
+[project]
+name = "cp-scribe"
+version = "0.1.0"
+description = "Local-first competitive programming practice: you design the algorithm, an AI only types it as C++."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+scribe = "scribe.cli:main"
+
+[tool.setuptools]
+packages = ["scribe"]
