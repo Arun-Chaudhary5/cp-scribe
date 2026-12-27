@@ -26,7 +26,7 @@ Each problem goes through four stages, and the main button moves you to the next
 1. **Plan steps.** Write your approach as numbered steps.
 2. **Translate.** Tap the code icon to open the **cp-scribe translator** page
    (`translator/index.html`). Paste only the input format, the output format and your
-   numbered steps, then tap **Translate**. Claude types the C++ under the transcriber rules,
+   numbered steps (type, or dictate with the mic where your device offers it), then tap **Translate**. Claude types the C++ under the transcriber rules,
    asks a question if a step is ambiguous, flags code that matches none of your steps, and
    fixes compile errors in syntax only, showing the diff. The page also has a **Gap check**.
    The problem's name, link and statement are never sent. In **manual** mode this stage is
