@@ -122,6 +122,7 @@ yourself and run `scribe run problems/pairs.toml --code my.cpp`.
 | `scribe judged FILE AC\|WA\|TLE\|RE\|CE` | Logs what the online judge said |
 | `scribe stress FILE [--seed 1 --runs 500]` | Random tests against a brute force |
 | `scribe record FILE --input F --step N --cause C` | Records a failure before you change your steps |
+| `scribe status FILE` | Shows the mode, judge attempts, last verdict and whether a failure needs recording |
 | `scribe stats` | Your manual-mode results by month |
 
 ## How it keeps the AI from solving it

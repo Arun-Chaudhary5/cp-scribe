@@ -129,6 +129,26 @@ def cmd_stats(a):
               f"{vs}{' / ' + cs if cs else ''}")
 
 
+def cmd_status(a):
+    p = problem.load(a.file)
+    s = journal.start_of(p.path) or journal.register(p)
+    attempts = [
+        event for event in journal.events()
+        if event.get("kind") == "attempt"
+        and event.get("source") == "judge"
+        and event.get("problem") == str(p.path.resolve())
+    ]
+    reason = s.get("reason") or "not a new topic or every fifth problem"
+    print(f"Mode: {s['mode']} ({reason})")
+    print(f"Judge attempts: {len(attempts)}")
+    print(f"Last verdict: {attempts[-1]['verdict'] if attempts else 'none'}")
+    if journal.blocking_failure(p):
+        print("Record before editing steps: yes")
+        print("  scribe record FILE --input FILE --step N --cause ...")
+    else:
+        print("Record before editing steps: no")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="scribe", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -143,6 +163,7 @@ def main(argv=None):
     x = sub.add_parser("record", help="record a failure before editing your steps"); x.add_argument("file"); x.add_argument("--input", required=True); x.add_argument("--step", type=int, required=True); x.add_argument("--cause", choices=journal.CAUSES, required=True); x.set_defaults(f=cmd_record)
     x = sub.add_parser("stress", help="random tests vs a brute force until outputs differ"); x.add_argument("file"); x.add_argument("--code"); x.add_argument("--seed", type=int, default=1); x.add_argument("--runs", type=int, default=500); x.set_defaults(f=cmd_stress)
     x = sub.add_parser("stats", help="manual-mode results by month"); x.set_defaults(f=cmd_stats)
+    x = sub.add_parser("status", help="show mode and judge history for a problem"); x.add_argument("file"); x.set_defaults(f=cmd_status)
     a = ap.parse_args(argv)
     a.f(a)
 

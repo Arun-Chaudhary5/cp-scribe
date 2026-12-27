@@ -3,13 +3,15 @@ import os
 import tempfile
 import textwrap
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
 TMP = tempfile.mkdtemp(prefix="scribe-test-")
 os.environ["SCRIBE_HOME"] = TMP  # keep test logs out of the real log
 
-from scribe import agent, build, journal, judge, problem, stress, translate  # noqa: E402
+from scribe import agent, build, cli, journal, judge, problem, stress, translate  # noqa: E402
 
 SECRET = "ZEBRA-STATEMENT-7731"
 
@@ -146,6 +148,37 @@ class Journal(unittest.TestCase):
         (m,) = journal.stats().values()
         self.assertEqual((m["problems"], m["solved"], m["attempts"]), (1, 1, [2]))
         self.assertEqual(dict(m["causes"]), {"missed-case": 1})
+
+
+class Status(unittest.TestCase):
+    def setUp(self):
+        (Path(TMP) / "log.jsonl").unlink(missing_ok=True)
+
+    def output_for(self, path):
+        output = StringIO()
+        with redirect_stdout(output):
+            cli.main(["status", str(path)])
+        return output.getvalue()
+
+    def test_fresh_problem_shows_mode_and_no_judge_attempts(self):
+        output = self.output_for(make("math"))
+        self.assertIn("Mode: manual (new topic)", output)
+        self.assertIn("Judge attempts: 0", output)
+        self.assertIn("Last verdict: none", output)
+        self.assertIn("Record before editing steps: no", output)
+
+    def test_unrecorded_failure_is_reported(self):
+        path = make("math")
+        p = problem.load(path)
+        journal.register(p)
+        journal.add("attempt", path, source="judge", verdict=judge.WA,
+                    steps_hash=p.steps_hash())
+        path.write_text(path.read_text().replace("Print n*2.", "Print n*3."))
+
+        output = self.output_for(path)
+        self.assertIn("Judge attempts: 1", output)
+        self.assertIn("Last verdict: wrong answer", output)
+        self.assertIn("Record before editing steps: yes", output)
 
 
 class Build(unittest.TestCase):
