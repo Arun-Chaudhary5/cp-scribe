@@ -7,63 +7,73 @@
 <meta name="claude:search" content="A desktop practice widget for competitive programming: one real LeetCode or Codeforces problem a day from a topic roadmap, with a streak, XP, a week view and cp-scribe's practice stages. It has a built-in translator that turns your numbered steps into C++, and in its desktop app it compiles and runs your samples locally. It looks like a compact sky-blue card with tabs.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "overlay", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#A5DDFE,#012A3E);--well:light-dark(#7DCFFE,#003A54);--ink:light-dark(#012333,#E5F4FE);--gray:light-dark(#012333BF,#E5F4FEB8);--muted:light-dark(#0123338A,#E5F4FE80);--green:light-dark(#0B5D2E,#6EE7A0);--red:light-dark(#8E1B1B,#FF9B9B);--fire:light-dark(#8A3300,#FFB070);--code:light-dark(#EAF7FF,#001D2C)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* AFTRHRS: Night, Bone, Signal red. One dark palette in both themes. */
+:root{color-scheme:dark;--bg:#050505;--ink:#F2EDE6;--gray:#F2EDE6A6;--muted:#F2EDE666;--line:#F2EDE61F;--red:#E0202A;--code:#0B0B0B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  background:repeating-radial-gradient(ellipse 120% 90% at 50% 38%,transparent 0 38px,#F2EDE60D 38px 39px),radial-gradient(ellipse at 50% 38%,#151515,#050505 70%)}
+main{max-width:560px;margin:0 auto;padding:14px 18px 32px}
+.lab,.tabs button,label.f,.steps,.meta,.note,.week{font-family:"IBM Plex Mono",ui-monospace,monospace}
 .bar{app-region:drag;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
 .bar button,.bar label{app-region:no-drag}
+.brand{font:900 20px/1 "Big Shoulders Display",sans-serif;letter-spacing:.02em}
+.brand i,.sq{display:inline-block;width:.32em;height:.32em;background:var(--red);margin-left:.06em}
 a{color:inherit}
-h1{font-weight:800;font-size:34px;line-height:1.05;margin:0;display:flex;align-items:center;gap:8px}
-.lab{color:var(--gray);font-size:15px}
-.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:4px}
-.lvl{text-align:right}.lvl b{font-size:20px;display:block}
-.meter{height:6px;width:96px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden;margin-left:auto;margin-top:4px}
-.meter i{display:block;height:100%;background:var(--green)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:14px 0;font-size:13px;color:var(--muted)}
-.week span{display:grid;justify-items:center;gap:4px}.week .now{color:var(--ink);font-weight:800}
-.dot{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent);display:grid;place-items:center;color:var(--bg);font-size:12px}
-.dot.on{background:var(--green)}.now .dot:not(.on){outline:2px solid var(--ink);outline-offset:2px}
-.card{border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:14px}
-.title{font-size:22px;font-weight:800;line-height:1.2;text-decoration:none;display:flex;justify-content:space-between;gap:8px}
-.title:hover{text-decoration:underline}
-.meta{color:var(--gray);font-size:15px;display:flex;align-items:center;gap:6px;margin-top:4px}
-.d{width:9px;height:9px;border-radius:50%;flex:none}
-.steps{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:14px;font-weight:600;color:var(--gray)}
-.steps i{width:18px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
-.steps i.done{background:var(--green)}.steps i.cur{background:var(--ink)}.steps i.bad{background:var(--red)}
+h1{font:900 clamp(40px,12vw,64px)/0.9 "Big Shoulders Display",Impact,sans-serif;white-space:nowrap;margin:2px 0 0;display:flex;align-items:flex-end;gap:10px;text-transform:uppercase}
+h1 .sq{width:12px;height:12px;margin-bottom:8px}
+.lab{color:var(--gray);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
+.lvl{text-align:right}.lvl b{font:900 30px/1 "Big Shoulders Display",sans-serif;display:block;margin-top:2px}
+.meter{height:3px;width:110px;background:var(--line);overflow:hidden;margin-left:auto;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--red)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:18px 0 16px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.week span{display:grid;justify-items:center;gap:6px}.week .now{color:var(--ink)}
+.dot{width:14px;height:14px;border:1px solid var(--line);display:grid;place-items:center;font-size:0}
+.dot.on{background:var(--ink);border-color:var(--ink)}.now .dot{border-color:var(--red)}.now .dot.on{background:var(--red);border-color:var(--red)}
+.card{border-top:1px solid var(--line);padding-top:16px}
+.title{font:900 34px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;text-decoration:none;display:flex;justify-content:space-between;gap:10px}
+.title:hover{color:var(--red)}
+.meta{color:var(--gray);font-size:12px;display:flex;align-items:center;gap:8px;margin-top:8px;letter-spacing:.04em}
+.d{width:8px;height:8px;flex:none}
+.steps{display:flex;align-items:center;gap:8px;margin:16px 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
+.steps i{width:22px;height:3px;background:var(--line)}
+.steps i.done{background:var(--ink)}.steps i.cur{background:var(--red)}.steps i.bad{background:var(--red);opacity:.5}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:600 15px Nunito,ui-rounded,sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:transparent;color:var(--ink);cursor:pointer}
-button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
-button.icon{min-width:40px;padding:0}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,textarea:focus,input:focus{outline:3px solid var(--ink);outline-offset:2px}
-.note{font-size:13px;color:var(--gray);margin:8px 0 0}
-.tabs{display:flex;gap:6px;margin:20px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
-.tabs button{border:0;border-radius:10px 10px 0 0;min-height:40px}
-.tabs button[aria-selected=true]{background:var(--well);font-weight:800}
-label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
-textarea,input[type=number]{width:100%;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:10px;padding:8px 10px;resize:vertical}
-pre{background:var(--code);border-radius:10px;padding:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow:auto;max-height:46vh;margin:8px 0 0}
-.q{list-style:none;padding:0;margin:8px 0}.q li{border-left:4px solid var(--red);padding:6px 10px;margin:6px 0;background:var(--code);border-radius:0 8px 8px 0}
-.flag{color:var(--red);font-size:13px;margin:4px 0}
-.del{color:var(--red)}.add{color:var(--green)}
+button{font:600 14px "Instrument Sans",sans-serif;letter-spacing:.02em;min-height:42px;padding:0 18px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--red);border-color:var(--red);color:#fff;flex:1;text-transform:uppercase;letter-spacing:.08em}
+button.main:hover{background:#c41a23}
+button.icon{min-width:42px;padding:0}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,textarea:focus,input:focus{outline:2px solid var(--red);outline-offset:2px}
+.note{font-size:12px;color:var(--gray);margin:10px 0 0;letter-spacing:.02em}
+.tabs{display:flex;gap:0;margin:26px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;min-height:40px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);padding:0 14px}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}
+label.f{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);margin:14px 0 6px}
+textarea,input[type=number]{width:100%;font:13px/1.55 "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:0;padding:10px 12px;resize:vertical}
+textarea::placeholder{color:var(--muted)}
+pre{background:var(--code);border:1px solid var(--line);padding:12px;font:12.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;overflow:auto;max-height:46vh;margin:10px 0 0}
+.q{list-style:none;padding:0;margin:10px 0}.q li{border-left:3px solid var(--red);padding:8px 12px;margin:6px 0;background:var(--code)}
+.flag{color:var(--red);font:12px "IBM Plex Mono",monospace;margin:6px 0}
+.del{color:var(--red)}.add{color:var(--ink)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-.verdicts{list-style:none;padding:0;margin:10px 0 0}.verdicts li{font-weight:700;padding:4px 0}
-.ok{color:var(--green)}.bad{color:var(--red)}
-.next{list-style:none;padding:0;margin:0}.next li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
-.next a{text-decoration:none;font-weight:600;flex:1}.next small{color:var(--gray)}
+.verdicts{list-style:none;padding:0;margin:12px 0 0;font-family:"IBM Plex Mono",monospace;font-size:13px}.verdicts li{padding:4px 0;letter-spacing:.04em}
+.ok{color:var(--ink)}.ok::before{content:"■ "}.bad{color:var(--red)}.bad::before{content:"■ "}
+.next{list-style:none;padding:0;margin:0}.next li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.next a{text-decoration:none;font-weight:600;flex:1}.next a:hover{color:var(--red)}.next small{color:var(--muted);font:11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.foot{margin-top:28px;text-align:right;font:11px "IBM Plex Mono",monospace;letter-spacing:.3em;color:var(--muted)}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <main>
   <div class="bar">
-    <span class="lab" id="app-state">Daily CP Problem</span>
+    <span class="brand">DAILY CP<i></i></span><span class="lab" id="app-state" style="margin-left:auto"></span>
     <span class="row">
       <label class="lab" id="pinbox" hidden><input type="checkbox" id="pin"> Keep on top</label>
       <button type="button" id="install" hidden>Install as app</button>
@@ -73,14 +83,14 @@ pre{background:var(--code);border-radius:10px;padding:10px;font:13px/1.5 "JetBra
   <section class="hero">
     <div>
       <div class="lab" id="streak-lab">Streak</div>
-      <h1><svg id="flame" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2c2.5 3.2 5.5 5.9 5 10-.4 3.3-2.6 6-5 6s-5.6-1.6-5.8-5.2C6 10.2 7.8 8.6 9 7.4c.3 1.9 1.1 2.8 2 3.2C10.4 7.5 11 4.6 12 2Z"/></svg><span id="streak">0 days</span></h1>
+      <h1><svg id="flame" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" style="margin-bottom:4px"><path fill="currentColor" d="M12 2c2.5 3.2 5.5 5.9 5 10-.4 3.3-2.6 6-5 6s-5.6-1.6-5.8-5.2C6 10.2 7.8 8.6 9 7.4c.3 1.9 1.1 2.8 2 3.2C10.4 7.5 11 4.6 12 2Z"/></svg><span id="streak">0 days</span><span class="sq"></span></h1>
     </div>
     <div class="lvl"><span class="lab" id="level">Level 1</span><b id="xp">0 XP</b><div class="meter"><i id="lvlbar" style="width:0"></i></div></div>
   </section>
   <div class="week" id="week" aria-label="This week"></div>
 
   <section class="card" id="card">
-    <a class="title" id="ptitle" href="#" target="_blank" rel="noopener"><span id="ptext">Loading…</span><span aria-hidden="true">↗</span></a>
+    <a class="title" id="ptitle" href="#" target="_blank" rel="noopener"><span id="ptext">Loading…</span><span aria-hidden="true" style="font:400 20px 'IBM Plex Mono'">↗</span></a>
     <div class="meta"><span class="d" id="pdot"></span><span id="pmeta"></span></div>
     <div class="steps" id="steps" aria-live="polite"></div>
     <div class="row">
@@ -127,6 +137,7 @@ pre{background:var(--code);border-radius:10px;padding:10px;font:13px/1.5 "JetBra
   </section>
 
   <section id="tab-next" hidden><ul class="next" id="nextlist"></ul></section>
+  <p class="foot">THE WORK RUNS ITSELF.</p>
 </main>
 
 <script>
@@ -202,7 +213,8 @@ const ROAD = [
 const urlOf = p => (p[0] === "lc" ? "https://leetcode.com/problems/" + p[1] + "/" : "https://codeforces.com/problemset/problem/" + p[1]);
 const xpOf = p => (p[0] === "lc" ? { Easy: 10, Medium: 20, Hard: 40 }[p[3]] : Math.round(10 + (p[3] - 800) / 40));
 const metaOf = p => (p[0] === "lc" ? "LeetCode · " : "Codeforces · ") + p[3];
-const toneOf = p => p[0] === "lc" ? { Easy: "#2EAD66", Medium: "#E0A100", Hard: "#D93A3A" }[p[3]] : p[3] < 1200 ? "#8A96A3" : p[3] < 1400 ? "#2EAD66" : p[3] < 1600 ? "#16B4B4" : p[3] < 1900 ? "#4C6EF5" : "#A64DD8";
+// Difficulty in the brand's two colours: brighter bone as it gets harder, red for the hardest.
+const toneOf = p => { const k = p[0] === "lc" ? { Easy: 0, Medium: 1, Hard: 3 }[p[3]] : p[3] < 1200 ? 0 : p[3] < 1500 ? 1 : p[3] < 1800 ? 2 : 3; return ["#F2EDE659", "#F2EDE6A6", "#F2EDE6", "#E0202A"][k]; };
 const STAGES = ["Plan steps", "Translate", "Run samples", "Submit"], CAUSES = ["Wrong idea", "Missed case", "Too slow", "Translation"];
 const isManual = pos => pos === 0 || ROAD[pos]?.[4] !== ROAD[pos - 1]?.[4] || (pos + 1) % 5 === 0;
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
@@ -241,8 +253,8 @@ function render() {
   const d = today(), st = streak(), r = ROAD[S.pos], p = cur(), man = isManual(S.pos), solvedToday = S.log[d]?.n ?? 0;
   $("streak").textContent = st + (st === 1 ? " day" : " days");
   $("streak-lab").textContent = solvedToday ? (solvedToday > 1 ? solvedToday + " solved today" : "Solved today") : "Streak";
-  $("streak-lab").style.color = solvedToday ? "var(--green)" : "";
-  $("flame").style.color = st ? "var(--fire)" : "var(--muted)";
+  $("streak-lab").style.color = solvedToday ? "var(--red)" : "";
+  $("flame").style.color = st ? "var(--red)" : "var(--muted)";
   $("level").textContent = "Level " + (Math.floor(S.xp / 100) + 1); $("xp").textContent = S.xp + " XP"; $("lvlbar").style.width = (S.xp % 100) + "%";
   const mon = (new Date().getDay() + 6) % 7, names = ["M", "T", "W", "T", "F", "S", "S"];
   $("week").replaceChildren(...names.map((n, i) => { const day = d - mon + i, on = !!S.log[day]?.done, s = document.createElement("span");
@@ -387,12 +399,12 @@ $("runb").onclick = async () => {
 // ---------- desktop: install button, icon, keep-on-top, tray ----------
 function icon(size, mono) {
   const cv = Object.assign(document.createElement("canvas"), { width: size, height: size }), g = cv.getContext("2d"), s = size / 256;
-  if (!mono) { g.fillStyle = "#012A3E"; g.beginPath(); g.roundRect(0, 0, size, size, 56 * s); g.fill(); }
-  g.fillStyle = mono ? "#000" : "#FFB070";
+  if (!mono) { g.fillStyle = "#050505"; g.beginPath(); g.roundRect(0, 0, size, size, 48 * s); g.fill(); }
+  g.fillStyle = mono ? "#000" : "#F2EDE6";
   g.beginPath(); g.moveTo(128 * s, 36 * s); g.bezierCurveTo(176 * s, 92 * s, 204 * s, 128 * s, 196 * s, 168 * s); g.bezierCurveTo(188 * s, 212 * s, 156 * s, 228 * s, 128 * s, 228 * s);
   g.bezierCurveTo(96 * s, 228 * s, 62 * s, 208 * s, 60 * s, 168 * s); g.bezierCurveTo(58 * s, 136 * s, 80 * s, 112 * s, 96 * s, 96 * s); g.bezierCurveTo(100 * s, 124 * s, 112 * s, 136 * s, 124 * s, 140 * s);
   g.bezierCurveTo(116 * s, 100 * s, 120 * s, 64 * s, 128 * s, 36 * s); g.fill();
-  if (!mono) { g.fillStyle = "#012A3E"; g.font = `800 ${56 * s}px Nunito, sans-serif`; g.textAlign = "center"; g.fillText("</>", 128 * s, 196 * s); }
+  if (!mono) { g.fillStyle = "#E0202A"; g.fillRect(180 * s, 196 * s, 36 * s, 36 * s); }
   return cv.toDataURL("image/png");
 }
 function tray() {
@@ -415,9 +427,9 @@ async function startDesktop() {
   desktop.app.dock.setIcon(icon(256)).catch(() => {});
   let pin = false; try { pin = localStorage.getItem("cpdaily:pin") === "1"; } catch {}
   $("pin").checked = pin; $("pinbox").hidden = false;
-  desktop.window.setOptions({ width: 460, height: 820, minWidth: 360, minHeight: 520, ...(pin ? { alwaysOnTop: true } : {}) }).catch(() => {});
+  desktop.window.setOptions({ width: 460, height: 820, minWidth: 360, minHeight: 520, backgroundColor: "#050505", ...(pin ? { alwaysOnTop: true } : {}) }).catch(() => {});
   $("pin").onchange = () => { try { localStorage.setItem("cpdaily:pin", $("pin").checked ? "1" : "0"); } catch {} location.reload(); };
-  $("app-state").textContent = "Daily CP Problem · desktop";
+  $("app-state").textContent = "";
   tray();
 }
 
