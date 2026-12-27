@@ -667,7 +667,7 @@ case(name="multiples-in-range",
      big=[lambda: "1 1000000000000000000 7\n"],
      correct=["Read L, R and d as long long.", "Print R / d - (L - 1) / d."],
      wrong=["Read L, R and d as long long.",
-            "Set long long cnt = 0. For x from L to R, if x % d == 0, add 1 to cnt.", "Print cnt."],
+            "Set long long cnt = 0. For long long x from L to R, if x % d == 0, add 1 to cnt.", "Print cnt."],
      expect="time limit",
      vague=["Read L, R and d.", "Count the multiples of d between L and R with a formula.", "Print it."])
 
