@@ -1,0 +1,64 @@
+# Daily CP Problem: an iPhone widget
+
+A Home Screen widget that gives you one real **LeetCode** or **Codeforces** problem a day, from a
+roadmap of **195 problems across 18 topics**, arranged easy to hard. It's the daily-practice
+side of cp-scribe: the widget keeps the habit going, and `scribe` helps you work through each
+problem.
+
+## What it shows
+
+- **Today's problem.** Tap the title to open it on LeetCode or Codeforces.
+- **Solved, Skip and Undo** buttons.
+- **XP, levels and a streak**, plus this week's seven days.
+- **A difficulty dot** on each problem, coloured the way each site does it: LeetCode Easy,
+  Medium and Hard; Codeforces rating bands.
+- **Extra large (iOS 27):** today's problem, then a list of the problems coming up.
+- **Lock Screen:** your streak and today's problem.
+
+XP: LeetCode Easy 10, Medium 20, Hard 40. Codeforces: 10 + (rating − 800) / 40, rounded.
+
+## The roadmap
+
+| # | Topic | # | Topic |
+|---|---|---|---|
+| 1 | Warm-up (Codeforces 800–1000) | 10 | Greedy & sorting |
+| 2 | Arrays & hashing | 11 | Trees |
+| 3 | Prefix sums | 12 | Heaps |
+| 4 | Two pointers | 13 | Backtracking |
+| 5 | Sliding window | 14 | Graphs |
+| 6 | Stack | 15 | DSU & shortest paths |
+| 7 | Binary search | 16 | DP |
+| 8 | Linked list | 17 | Bits & tries |
+| 9 | Math | 18 | Range queries |
+
+Each topic starts with LeetCode problems to learn the idea, then Codeforces problems, in
+rating order, for contest practice. Only free LeetCode problems are included. The widget links
+to each problem's page and holds no statements.
+
+## Install it on your iPhone
+
+The widget runs inside the **Claude** app's widgets (iOS 26.4 or later, newest Claude app).
+
+1. Open a chat in the Claude app on your iPhone.
+2. Attach `widget.js` and `widget.json` from this folder, and ask Claude to make this iPhone widget.
+3. Add "Widgets" from Claude to your Home Screen, then pick **Daily CP Problem** (touch and
+   hold the widget, then Edit Widget).
+
+## Add or change problems
+
+Rows live in `ROAD` in `widget.js`, as `[site, id, title, level, topic]`:
+
+```js
+["lc", "two-sum", "Two Sum", "Easy", 1]        // LeetCode: slug, exact title, Easy|Medium|Hard
+["cf", "4/A", "Watermelon", 800, 0]            // Codeforces: contest/index, exact name, rating
+```
+
+Then check every row against the sites' own data:
+
+```bash
+python3 widget/verify_roadmap.py   # needs network; checks that each problem exists, its title, level, and that it's free
+```
+
+A pull request that changes the roadmap must pass this check. Ideas welcome: new topics
+(strings, geometry, game theory), better ordering, more Codeforces problems at 1600+, or a
+setting to choose a track (interview only, contest only).

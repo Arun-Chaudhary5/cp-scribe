@@ -26,6 +26,7 @@ It is for learning: not for profit, and **not for use in rated contests**.
 - [Keeping your own coding alive](#keeping-your-own-coding-alive)
 - [Proof that it stays faithful](#proof-that-it-stays-faithful)
 - [Safety](#safety-this-is-not-a-secure-sandbox)
+- [Daily practice widget for iPhone](#daily-practice-widget-for-iphone)
 - [Contributing: help make it better](#contributing-help-make-it-better)
 
 ---
@@ -187,6 +188,13 @@ you would be willing to run by hand.
 No statements or test data from Codeforces or any other judge are in this repo, and nothing
 is scraped. Your own problems, logs and generated code are gitignored.
 
+## Daily practice widget for iPhone
+
+`widget/` holds an iPhone Home Screen widget that gives you one real LeetCode or Codeforces
+problem a day. It follows a roadmap of 195 problems across 18 topics, easy to hard, with XP, a
+streak and a weekly view. See [widget/README.md](widget/README.md) to install it or to add
+problems. `python3 widget/verify_roadmap.py` checks every problem against the sites' own data.
+
 ---
 
 ## Contributing: help make it better
@@ -206,6 +214,8 @@ working on it. Ideas, bug reports and pull requests are all welcome, big or smal
 - **More agents.** Tested `SCRIBE_AGENT_CMD` recipes for other agent CLIs, added to this README.
 - **Windows support** without WSL.
 - **Better stats.** Per-topic progress, charts and export.
+- **A bigger widget roadmap.** More topics and problems for the iPhone widget, each checked with
+  `widget/verify_roadmap.py`.
 
 **How to contribute:**
 
