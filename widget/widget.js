@@ -1,4 +1,4 @@
-// Daily CP: a roadmap of real LeetCode and Codeforces problems, arranged by topic, easy to hard. Solve one a day to keep the streak.
+// Daily CP: a roadmap of real LeetCode and Codeforces problems, arranged by topic, easy to hard, practised the cp-scribe way. Solve one a day to keep the streak.
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
@@ -101,7 +101,7 @@ const urlOf = p => (p[0] === "lc" ? "https://leetcode.com/problems/" + p[1] + "/
 const xpOf = p => (p[0] === "lc" ? { Easy: 10, Medium: 20, Hard: 40 }[p[3]] : Math.round(10 + (p[3] - 800) / 40));
 const metaOf = (p, short) => (p[0] === "lc" ? (short ? "LC " : "LeetCode · ") + p[3] : (short ? "CF " : "Codeforces · ") + p[3]);
 const P = (light, dark) => ({ light, dark }), WIDE = { maxWidth: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const GREEN = P("#0B5D2E", "#6EE7A0"), FIRE = P("#8A3300", "#FFB070");
+const GREEN = P("#0B5D2E", "#6EE7A0"), FIRE = P("#8A3300", "#FFB070"), RED = P("#8E1B1B", "#FF9B9B");
 // Difficulty as colour, the way the two sites show it: LeetCode easy, medium, hard; Codeforces rating bands.
 const DIFF = { Easy: P("#0B6B3A", "#6EE7A0"), Medium: P("#8A5A00", "#FFCF5C"), Hard: P("#A01818", "#FF8A8A") };
 const band = r => (r < 1200 ? P("#4A5560", "#C6CFD8") : r < 1400 ? P("#0B6B3A", "#6EE7A0") : r < 1600 ? P("#006B6B", "#5CE1E6") : r < 1900 ? P("#1F3FBF", "#8FA8FF") : P("#7A1FA8", "#D89BFF"));
@@ -109,19 +109,41 @@ const tone = p => (p[0] === "lc" ? DIFF[p[3]] : band(p[3]));
 const S = system({ ground: P("#A5DDFE", "#012A3E"), well: P("#7DCFFE", "#003A54"), ink: P("#012333", "#E5F4FE"), gray: P("#012333BF", "#E5F4FEB8"), accent: P("#024E6E", "#85D2FE"), muted: P("#012333B8", "#E5F4FE9E") });
 const { t, second, main, quiet, round, root, ground, ink, muted } = S;
 
+// The cp-scribe method, one problem at a time: write your steps, have them translated (or write the C++ yourself), run the samples, submit.
+// A failure must be recorded with its cause before the next try. The first problem of a topic and every fifth problem are manual.
+const STAGES = ["Plan steps", "Translate", "Run samples", "Submit"], CAUSES = ["Wrong idea", "Missed case", "Too slow", "Translation"];
+const isManual = pos => pos === 0 || ROAD[pos]?.[4] !== ROAD[pos - 1]?.[4] || (pos + 1) % 5 === 0;
+const TRANSCRIBER = "You are a transcriber, not a solver. Turn the numbered steps into C++17 that does exactly what they say, including anything wrong, slow or incomplete. "
+  + "Do not add, remove, reorder or improve any logic. Do not add special cases, bounds checks or faster data structures that the steps do not name. "
+  + "Choose a type or container only if the steps name it; otherwise ask. If a step can be read in two ways, reply only with a question. "
+  + "Do not comment on whether the approach is right. Label every block with its step number.\n\n"
+  + "(cp-scribe) I will paste only the INPUT FORMAT, the OUTPUT FORMAT and my numbered STEPS. Never ask for the problem statement, name, link or samples. "
+  + "Reply with QUESTION: lines if a step is ambiguous, otherwise with one C++17 code block, with a // step N comment before the code of each step.";
+const CLAUDE = "https://claude.ai/code/new?q=" + encodeURIComponent(TRANSCRIBER);   // a new Claude Code session with the rules filled in; you paste your own steps
+
 function now(ctx) {
-  const d = dayOf(ctx.now, ctx.timeZone), log = ctx.state.log, pos = ctx.state.pos ?? 0, first = settingsOf(ctx).weekStartsOn === "Sunday" ? 0 : 1;
+  const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, log = s.log, pos = s.pos ?? 0, first = settingsOf(ctx).weekStartsOn === "Sunday" ? 0 : 1;
   const markOf = day => (log[day]?.done ? true : undefined), p = ROAD[pos] ?? null, left = p ? ROAD.slice(pos) : [];
-  return { d, pos, p, today: log[d]?.n ?? (log[d]?.done ? 1 : 0), st: streak(markOf, d), markOf, first, week: weekOf(d, first),
-    xp: ctx.state.xp, level: Math.floor(ctx.state.xp / 100) + 1, canUndo: ctx.state.last?.day === d, next: left.slice(1, 13) };
+  const pr = s.prac?.pos === pos ? s.prac : { pos, stage: 0, tries: 0, need: false, cause: 0, causes: [] }, month = partsOf(d).year * 12 + partsOf(d).month;
+  const mine = (s.hist ?? []).filter(h => h.m && partsOf(h.d).year * 12 + partsOf(h.d).month === month);
+  return { d, pos, p, pr, manual: isManual(pos), today: log[d]?.n ?? (log[d]?.done ? 1 : 0), st: streak(markOf, d), markOf, first, week: weekOf(d, first),
+    xp: s.xp, level: Math.floor(s.xp / 100) + 1, canUndo: s.last?.day === d, next: left.slice(1, 13),
+    monthSolved: mine.length, monthTries: mine.length ? (mine.reduce((a, h) => a + h.tries, 0) / mine.length).toFixed(1) : "-" };
 }
 
 const fire = (n, font) => HStack({ spacing: 3 }, Icon("fire", { font: 17, style: "fill", color: n ? FIRE : muted, label: "Streak" }), t(n, font, "bold", { contentTransition: "numericText", monospacedDigit: true }));
 const weekDots = (n, width) => Dots({ data: n.week.map(day => (n.markOf(day) ? 1 : 0)), columns: 7, gap: 0.4, color: GREEN, today: n.week.indexOf(n.d), width, label: n.week.filter(n.markOf).length + " of 7 days solved this week" });
 const title = (p, font, lines, o = {}) => Link(urlOf(p), t(p[2], font, "semibold", { lineLimit: lines, minHeight: 32, ...LEFT, ...o }));
-const solveBtn = (n, o) => main("Solved", "solve", { day: n.d }, { ...WIDE, ...o });
+// The one main control follows the stage; after a failure it saves the chosen cause.
+const mainOf = (n, short) => n.pr.need ? ["Save", "record"] : [short ? ["Planned", n.manual ? "Written" : "Coded", "Ran OK", "Solved"][n.pr.stage]
+  : ["Steps done", n.manual ? "Written" : "Translated", "Samples OK", "Accepted"][n.pr.stage], n.pr.stage < 3 ? "next" : "solve"];
+const mainBtn = (n, o, short) => { const [label, action] = mainOf(n, short); return main(label, action, { day: n.d }, { ...WIDE, ...o }); };
+const secondBtn = (n, o) => n.pr.need ? quiet(CAUSES[n.pr.cause], "cause", undefined, { font: 13, ...o }) : n.pr.stage >= 2 ? quiet("Failed", "fail", { day: n.d }, { font: 13, ...o }) : quiet("Skip", "skip", { day: n.d }, { font: 13, ...o });
 const undoBtn = n => round("arrow-bend-up-left", "Undo", "undo", undefined, { hidden: !n.canUndo });
-const skipBtn = n => quiet("Skip", "skip", { day: n.d }, { font: 13 });
+const codeLink = n => (n.manual ? Spacer({ minLength: 32, maxWidth: 32 }) : Link(CLAUDE, Icon("terminal-window", { font: 17, color: S.gray, width: 32, height: 32, label: "Translate my steps in Claude Code" })));
+const stageText = (n, short) => n.pr.need ? (short ? "Record" : "Why did it fail?") : short ? (n.manual ? "Manual " : "Step ") + (n.pr.stage + 1) + "/4"
+  : (n.pr.stage + 1) + "/4 " + (n.pr.stage === 1 && n.manual ? "Write code" : STAGES[n.pr.stage]);
+const stepper = n => HStack({ spacing: 4, width: 76, label: "Step " + (n.pr.stage + 1) + " of 4" }, [0, 1, 2, 3].map(k => Capsule({ fill: k < n.pr.stage ? GREEN : k === n.pr.stage ? (n.pr.need ? RED : ink) : { color: ink, opacity: 0.18 }, width: 16, height: 6 })));
 const dot = (p, d = 8) => Circle({ fill: tone(p), width: d, height: d });
 const meta = (p, font, short, extra = "") => HStack({ spacing: 6 }, dot(p), second(metaOf(p, short) + extra, font));
 const restart = (n, o, short) => main(short ? "Restart" : "Start again", "restart", undefined, { ...WIDE, ...o });
@@ -136,15 +158,19 @@ function render(ctx) {
   if (f === "small") {
     if (!p) return VStack(col, HStack(t("All done", 15, "semibold"), Spacer(), fire(n.st, 13)), second(ROAD.length + " cleared", 13, { padding: { top: 4 } }), Spacer(),
       HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, restart(n, { height: 32, font: 13 }, true), undoBtn(n)));
-    return VStack(col, HStack(second(metaOf(p, true), 13), Spacer(), fire(n.st, 13)), Spacer({ minLength: 2, maxHeight: 4 }), title(p, 13, 4, { lineGap: 0 }), Spacer({ minLength: 2 }),
-      HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, solveBtn(n, { height: 32, font: 13 }), undoBtn(n)));
+    return VStack(col, HStack(t(stageText(n, true), 13, "semibold", { color: n.pr.need ? RED : S.gray }), Spacer(), fire(n.st, 13)), Spacer({ minLength: 2, maxHeight: 4 }),
+      n.pr.need ? t(CAUSES[n.pr.cause], 17, "semibold", { lineLimit: 2, ...LEFT, maxHeight: "infinity", frameAlign: "topLeading" }) : title(p, 13, 4, { lineGap: 0 }), Spacer({ minLength: 2 }),
+      HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, mainBtn(n, { height: 32, font: 13 }, true),
+        n.pr.need ? round("arrows-clockwise", "Next cause", "cause") : undoBtn(n)));
   }
   if (f === "medium") {
-    const left = VStack({ align: "leading", spacing: 0, ...FULL }, HStack({ spacing: 10, height: 20 }, fire(n.st, 13), weekDots(n, 70)), Spacer({ minLength: 8, maxHeight: 8 }),
-      p ? title(p, 15, 3) : t("Roadmap done", 17, "semibold"), Spacer({ minLength: 4 }),
-      p ? meta(p, 13, true) : second(ROAD.length + " cleared", 13));
-    const right = VStack({ spacing: 8, width: 110, margin: { trailing: -4, vertical: -4 } }, p ? solveBtn(n) : restart(n, {}, true), Spacer(),
-      HStack({ spacing: 8 }, p ? skipBtn(n) : null, Spacer({ minLength: 0 }), undoBtn(n)));
+    if (!p) return HStack({ ...col, spacing: 8, align: "top" }, VStack({ align: "leading", spacing: 4, ...FULL }, fire(n.st, 13), t("Roadmap done", 17, "semibold"), second(ROAD.length + " cleared", 13)),
+      VStack({ spacing: 8, width: 110, margin: { trailing: -4, vertical: -4 } }, restart(n, {}, true), Spacer(), HStack(Spacer(), undoBtn(n))));
+    const left = VStack({ align: "leading", spacing: 0, ...FULL }, HStack({ spacing: 10, height: 20 }, fire(n.st, 13), weekDots(n, 70)), Spacer({ minLength: 6, maxHeight: 6 }),
+      title(p, 13, 3), Spacer({ minLength: 4 }), meta(p, 13, true, n.manual ? " · Manual" : ""), Spacer({ minLength: 4, maxHeight: 4 }),
+      t(stageText(n), 13, "semibold", { color: n.pr.need ? RED : S.gray, lineLimit: 1, minScale: 0.85 }));
+    const right = VStack({ spacing: 8, width: 110, margin: { trailing: -4, vertical: -4 } }, mainBtn(n, { font: 13 }, true), secondBtn(n, WIDE),
+      HStack({ spacing: 8 }, codeLink(n), Spacer({ minLength: 0 }), undoBtn(n)));
     return HStack({ ...col, spacing: 8, align: "top" }, left, right);
   }
   // Large and extra large: the streak leads; the label turns green once today is solved, and a bar fills toward the next level.
@@ -152,50 +178,57 @@ function render(ctx) {
       HStack({ spacing: 6 }, Icon("fire", { font: 28, style: "fill", color: n.st ? FIRE : muted, label: "Streak" }), t(count(n.st, "day"), 34, "bold", { contentTransition: "numericText", accentable: true }))),
     Spacer(), VStack({ align: "trailing", spacing: 2 }, second("Level " + n.level), t(n.xp + " XP", 20, "bold", { contentTransition: "numericText", monospacedDigit: true }),
       Progress({ value: n.xp % 100, total: 100, tint: GREEN, width: 84, padding: { top: 4 } })));
-  const progress = VStack({ align: "leading", spacing: 6, ...LEFT }, HStack(second(p ? TOPICS[p[4]] : "All topics", 13), Spacer(), second(Math.min(n.pos, ROAD.length) + "/" + ROAD.length, 13, { monospacedDigit: true })),
-    Progress({ value: Math.min(n.pos, ROAD.length), total: ROAD.length, tint: GREEN }));
-  const card = (tf, th, gap) => p ? VStack({ align: "leading", spacing: 0, ...LEFT },
+  const card = (tf, th) => p ? VStack({ align: "leading", spacing: 0, ...LEFT },
       HStack({ spacing: 8, align: "top" }, title(p, tf, 2, { height: th, frameAlign: "topLeading" }), Link(urlOf(p), Icon("arrow-square-out", { font: 17, color: S.gray, width: 32, height: 32, label: "Open " + p[2] }))),
-      VStack({ padding: { top: 4 } }, meta(p, 15, false, " · +" + xpOf(p) + " XP")), Spacer({ minLength: gap, maxHeight: gap }),
-      HStack({ spacing: 8, margin: { horizontal: -4 } }, solveBtn(n), skipBtn(n), undoBtn(n)))
+      VStack({ padding: { top: 4 } }, meta(p, 15, false, (n.manual ? " · Manual" : "") + " · +" + Math.round(xpOf(p) * (n.manual ? 1.5 : 1)) + " XP")), Spacer({ minLength: 8, maxHeight: 8 }),
+      HStack({ spacing: 10, height: 32 }, stepper(n), t(stageText(n), 13, "semibold", { color: n.pr.need ? RED : S.gray, ...LEFT, minScale: 0.85 }), codeLink(n)), Spacer({ minLength: 8, maxHeight: 8 }),
+      HStack({ spacing: 8, margin: { horizontal: -4 } }, mainBtn(n), secondBtn(n, { width: 110 }), undoBtn(n)))
     : VStack({ align: "leading", spacing: 6, ...LEFT }, t("Roadmap done", 28, "bold"), second(ROAD.length + " problems, " + TOPICS.length + " topics", 15),
-      Spacer({ minLength: gap, maxHeight: gap }), HStack({ spacing: 8, margin: { horizontal: -4 } }, restart(n), undoBtn(n)));
-  if (f === "large") return VStack(col, hero, Spacer({ minLength: 12, maxHeight: 16 }), days(n, ctx, 16), Spacer({ minLength: 12, maxHeight: 16 }), card(20, 54, 12), Spacer({ minLength: 12 }), progress);
+      Spacer({ minLength: 8, maxHeight: 8 }), HStack({ spacing: 8, margin: { horizontal: -4 } }, restart(n), undoBtn(n)));
+  const stats = second("Manual this month: " + count(n.monthSolved, "solve") + " · " + n.monthTries + " tries each", 13, LEFT);
+  if (f === "large") return VStack(col, hero, Spacer({ minLength: 8, maxHeight: 12 }), days(n, ctx, 16), Spacer({ minLength: 8, maxHeight: 12 }), card(20, 54), Spacer({ minLength: 8 }), stats);
   // Extra large, like iOS 27's full-page widgets: today's problem on top, then the road ahead as a list, as Calendar's Up Next does.
   const next = n.next.length ? List({ id: "next", spacing: 0 }, Header({ height: 32 }, t(count(ROAD.length - n.pos - 1, "problem") + " ahead", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })),
       n.next.map(r => Link(urlOf(r), HStack({ spacing: 10, height: 48, ...LEFT }, t(r[2], 13, "semibold", { lineLimit: 2, ...LEFT }), dot(r, 10)))))
     : VStack({ ...FULL, align: "leading" }, second(p ? "Last problem on the roadmap" : "Start again for another lap", 15, LEFT));
-  return VStack(col, hero, Spacer({ minLength: 8, maxHeight: 8 }), days(n, ctx, 16), Spacer({ minLength: 8, maxHeight: 8 }), VStack({ height: 122, layoutPriority: 1, ...LEFT }, card(17, 48, 8)), Spacer({ minLength: 8, maxHeight: 8 }), next);
+  return VStack(col, hero, Spacer({ minLength: 8, maxHeight: 8 }), days(n, ctx, 16), Spacer({ minLength: 8, maxHeight: 8 }), VStack({ height: 170, layoutPriority: 1, ...LEFT }, card(17, 48)),
+    Spacer({ minLength: 8, maxHeight: 8 }), stats, Spacer({ minLength: 8, maxHeight: 8 }), next);
 }
+
+// Every action keeps a snapshot first, so Undo puts back exactly what the last tap changed.
+const snap = (s, d) => { s.last = { day: d, pos: s.pos ?? 0, xp: s.xp, entry: s.log[d] ?? null, prac: s.prac ? JSON.parse(JSON.stringify(s.prac)) : null, hist: (s.hist ?? []).length }; };
+const fresh = pos => ({ pos, stage: 0, tries: 0, need: false, cause: 0, causes: [] });
+const current = s => (s.prac?.pos === (s.pos ?? 0) ? s.prac : (s.prac = fresh(s.pos ?? 0)));
 
 widget = {
   layout: 2,
   settings: { weekStartsOn: { title: "Week starts on", type: "list", choices: ["Monday", "Sunday"], default: "Monday" } },
-  initialState: { log: {}, xp: 0, pos: 0, last: null },
+  initialState: { log: {}, xp: 0, pos: 0, last: null, prac: null, hist: [] },
   refreshMinutes: 720,
-  leftOut: { small: ["skip"] },   // small keeps Solved and Undo; Skip needs medium or larger
+  leftOut: { small: ["skip", "fail"] },   // small keeps the stage button, Undo and the cause picker; Skip and Failed need medium or larger
   timeline(ctx) { return midnights(ctx.now); },
   actions: {
+    next(ctx, a) { const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pr = current(s); if (!ROAD[s.pos ?? 0] || a?.day !== d || pr.need || pr.stage >= 3) return; snap(s, d); pr.stage++; },
+    fail(ctx, a) { const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pr = current(s); if (!ROAD[s.pos ?? 0] || a?.day !== d || pr.need || pr.stage < 2) return; snap(s, d); pr.tries++; pr.need = true; pr.cause = 0; },
+    cause(ctx) { const pr = current(ctx.state); if (pr.need) pr.cause = (pr.cause + 1) % CAUSES.length; },
+    record(ctx) { const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pr = current(s); if (!pr.need) return; snap(s, d); pr.causes.push(CAUSES[pr.cause]); pr.need = false; pr.stage = 0; },
     solve(ctx, a) {
-      const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pos = s.pos ?? 0, p = ROAD[pos];
-      if (!p || a?.day !== d) return;   // the day changed since this picture was drawn
-      const e = s.log[d] ?? {};
-      s.last = { day: d, pos, xp: s.xp, entry: s.log[d] ?? null };
-      s.log[d] = { done: true, n: (e.n ?? (e.done ? 1 : 0)) + 1, xp: (e.xp ?? 0) + xpOf(p) };
-      s.xp += xpOf(p); s.pos = pos + 1;
+      const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pos = s.pos ?? 0, p = ROAD[pos], pr = current(s);
+      if (!p || a?.day !== d || pr.need || pr.stage < 3) return;   // only from Submit; the day may have changed since this picture
+      snap(s, d);
+      const gain = Math.round(xpOf(p) * (isManual(pos) ? 1.5 : 1)), e = s.log[d] ?? {};
+      s.log[d] = { done: true, n: (e.n ?? (e.done ? 1 : 0)) + 1, xp: (e.xp ?? 0) + gain };
+      s.hist = [...(s.hist ?? []), { d, m: isManual(pos) ? 1 : 0, tries: pr.tries + 1, causes: pr.causes }].slice(-400);
+      s.xp += gain; s.pos = pos + 1; s.prac = fresh(pos + 1);
       for (const k of Object.keys(s.log)) if (+k < d - 400) delete s.log[k];
     },
-    skip(ctx, a) {
-      const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pos = s.pos ?? 0;
-      if (!ROAD[pos] || a?.day !== d) return;
-      s.last = { day: d, pos, xp: s.xp, entry: s.log[d] ?? null }; s.pos = pos + 1;
-    },
+    skip(ctx, a) { const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, pos = s.pos ?? 0; if (!ROAD[pos] || a?.day !== d) return; snap(s, d); s.pos = pos + 1; s.prac = fresh(pos + 1); },
     undo(ctx) {
       const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state, l = s.last;
       if (!l || l.day !== d) return;
-      s.pos = l.pos; s.xp = l.xp; if (l.entry) s.log[d] = l.entry; else delete s.log[d]; s.last = null;
+      s.pos = l.pos; s.xp = l.xp; if (l.entry) s.log[d] = l.entry; else delete s.log[d]; s.prac = l.prac; s.hist = (s.hist ?? []).slice(0, l.hist); s.last = null;
     },
-    restart(ctx) { const s = ctx.state; s.last = { day: dayOf(ctx.now, ctx.timeZone), pos: s.pos, xp: s.xp, entry: s.log[dayOf(ctx.now, ctx.timeZone)] ?? null }; s.pos = 0; },
+    restart(ctx) { const d = dayOf(ctx.now, ctx.timeZone), s = ctx.state; snap(s, d); s.pos = 0; s.prac = fresh(0); },
   },
   render(ctx) { return render(ctx); },
   lockScreen: {

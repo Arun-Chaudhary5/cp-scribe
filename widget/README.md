@@ -8,7 +8,7 @@ problem.
 ## What it shows
 
 - **Today's problem.** Tap the title to open it on LeetCode or Codeforces.
-- **Solved, Skip and Undo** buttons.
+- **A practice flow** for each problem: stage buttons, Failed or Skip, and Undo (see below).
 - **XP, levels and a streak**, plus this week's seven days.
 - **A difficulty dot** on each problem, coloured the way each site does it: LeetCode Easy,
   Medium and Hard; Codeforces rating bands.
@@ -16,6 +16,31 @@ problem.
 - **Lock Screen:** your streak and today's problem.
 
 XP: LeetCode Easy 10, Medium 20, Hard 40. Codeforces: 10 + (rating − 800) / 40, rounded.
+Manual problems earn 1.5× XP.
+
+## Practise the cp-scribe way, from the widget
+
+A widget can't take typed text or run code, so it carries the cp-scribe **method** instead.
+Each problem goes through four stages, and the main button moves you to the next one:
+
+1. **Plan steps.** Write your approach as numbered steps.
+2. **Translate.** Tap the terminal icon to open a Claude Code session with the cp-scribe
+   transcriber rules already filled in, then paste only the input format, the output format
+   and your steps. The problem's name, link and statement never go into that session. In
+   **manual** mode this stage is **Write code**: you write the C++ yourself, and the link is
+   hidden.
+3. **Run samples.**
+4. **Submit** on the judge yourself, then tap **Solved**, or **Failed**.
+
+After **Failed**, the widget asks why it failed, as `scribe record` does: wrong idea, missed
+case, too slow, or translation. You must save a cause before the next try.
+
+**Manual mode** follows cp-scribe's rule: the first problem of every topic and every fifth
+problem. Large and extra large show your manual results for this month (problems solved, and
+tries per problem).
+
+The Claude Code link uses `https://claude.ai/code/new?q=…`, which is documented for the Claude
+apps but untested from a widget on every device.
 
 ## The roadmap
 

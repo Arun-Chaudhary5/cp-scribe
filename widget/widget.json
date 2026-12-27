@@ -1,8 +1,8 @@
 {
- "skill": "f578aba9.a775eef4",
+ "skill": "f578aba9.27142c02",
  "harness": "1.1",
  "name": "Daily CP Problem",
- "prompt": "An iPhone Home Screen widget for daily competitive programming practice. Not multiple-choice questions: real DSA and CP problems from LeetCode and Codeforces, arranged as a roadmap by topic, one a day. Solving adds XP and grows my streak. Show the streak, this week's days and progress. Make it feel rewarding, with an original design. Check every problem before including it. Update the UI, learning from iOS 27's widgets.",
+ "prompt": "An iPhone Home Screen widget for daily competitive programming practice. Not multiple-choice questions: real DSA and CP problems from LeetCode and Codeforces, arranged as a roadmap by topic, one a day. Solving adds XP and grows my streak. Show the streak, this week's days and progress. Make it feel rewarding, with an original design. Check every problem before including it. Update the UI, learning from iOS 27's widgets. The widget should have cp-scribe's features so one can practise solving directly through it: its stages, verdicts, failure causes, manual mode, and a link to translate steps in Claude Code.",
  "look": {
   "level": 3,
   "style": "Verdict stamp",
