@@ -702,6 +702,40 @@ case(name="most-frequent",
      vague=["Read n as int and count each value in map<long long, int> cnt.", "Print the most frequent value."])
 
 
+# 22 --------------------------------------------------------------- signal runs
+def _signal_runs(t, flush_last):
+    s = t.strip()
+    runs = []
+    start = 0
+    for i in range(1, len(s)):
+        if s[i] != s[start]:
+            runs.append(s[start] + str(i - start))
+            start = i
+    if flush_last:
+        runs.append(s[start] + str(len(s) - start))
+    return "".join(runs) + "\n"
+
+
+_signal_steps = [
+    "Read a string s. Set int start = 0.",
+    "For i from 1 through the length of s minus 1, if s[i] differs from s[start], "
+    "print s[start] followed immediately by i - start, then set start to i.",
+]
+
+case(name="signal-runs",
+     statement="A beacon logs one letter per tick. Replace each maximal run of the same letter "
+               "with that letter and its duration in ticks, including runs of one tick.",
+     inp="One nonempty string of at most 100000 uppercase English letters.",
+     out="One line with no spaces.",
+     solve=lambda t: _signal_runs(t, True), wrong=lambda t: _signal_runs(t, False),
+     tests=["A\n", "ZZZZ\n", "ABAB\n", "AABCCC\n", "XXXXXXXXXXYY\n"],
+     correct=_signal_steps + ["Print s[start] followed immediately by the length of s minus start.",
+                              "Print a newline."],
+     wrong_steps=_signal_steps + ["Print a newline."],
+     expect="wrong answer",
+     vague=["Read the string.", "Compress adjacent repeats and print the result."])
+
+
 # Normalise: WA cases keep their wrong steps in `wrong_steps` and their mirror in `wrong`.
 for c in CASES:
     if "wrong_steps" in c:
