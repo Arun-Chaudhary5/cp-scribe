@@ -1,5 +1,7 @@
 # cp-scribe
 
+[![Tests](https://github.com/Arun-Chaudhary5/cp-scribe/actions/workflows/tests.yml/badge.svg)](https://github.com/Arun-Chaudhary5/cp-scribe/actions/workflows/tests.yml)
+
 **You design the algorithm. Your AI agent only types it as C++17.**
 
 cp-scribe is a local-first practice tool for competitive programming. You write your approach
