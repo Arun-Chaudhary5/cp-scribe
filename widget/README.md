@@ -24,7 +24,7 @@ A widget can't take typed text or run code, so it carries the cp-scribe **method
 Each problem goes through four stages, and the main button moves you to the next one:
 
 1. **Plan steps.** Write your approach as numbered steps.
-2. **Translate.** Tap the **Translator** button (medium and large) to open the **cp-scribe translator** page
+2. **Translate.** Tap the **Translator** button (medium and large; always shown) to open the **cp-scribe translator** page
    (`translator/index.html`). Paste only the input format, the output format and your
    numbered steps (type, or dictate with the mic where your device offers it), then tap **Translate**. Claude types the C++ under the transcriber rules,
    asks a question if a step is ambiguous, flags code that matches none of your steps, and
