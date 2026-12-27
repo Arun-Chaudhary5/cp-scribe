@@ -1,98 +1,166 @@
 # cp-scribe
 
-A local-first practice tool for competitive programming. **You design the algorithm. Your AI
-agent only types it as C++17.** It exists for learning: not for profit, and **not for use in
-rated contests**.
+**You design the algorithm. Your AI agent only types it as C++17.**
 
-The tool contains no model and needs no API key. It hands a short, filtered packet to an
-agent you already use (Claude Code, or any other agent with a command-line mode) and checks
-what comes back.
+cp-scribe is a local-first practice tool for competitive programming. You write your approach
+as numbered steps, and an AI agent you already use (Claude Code, or any agent with a
+command-line mode) turns those steps into C++. The tool makes sure the agent can't solve the
+problem for you, compiles and runs the samples, and keeps a log of how you're improving.
 
-## The rule: the translator must not be able to solve the problem
+It is for learning: not for profit, and **not for use in rated contests**.
 
-- The translator sees only three things: the **input format**, the **output format** and
-  **your numbered steps**. It never sees the statement, problem name, link, constraints,
-  samples or test results. That includes the gap check. `scribe packet FILE` prints exactly
-  what it would see.
-- Its system prompt says it is a transcriber, not a solver. It writes exactly what the steps
-  say, mistakes included, and asks a question whenever a step can be read two ways or a type
-  or container is not named.
-- On a compile error it may fix syntax only, and you are always shown the diff.
-- Any code that sits outside a `// step N` block is flagged. Includes, `main`, braces and
-  input/output speed-up lines are the only exceptions. Steps with no code are flagged too.
-- When a solution fails, you see the verdict and nothing else: wrong answer, time limit,
-  runtime error or compile error. The tool never diagnoses and never hints.
+- No model inside and no API key: it talks to your own agent.
+- No web UI and no accounts. Everything stays on your machine.
+- Python standard library only, plus g++.
 
-### Isolation depends on how you connect the agent
+---
 
-| Mode | How | Can the translator read your statement? |
-|---|---|---|
-| Pipe (recommended) | set `SCRIBE_AGENT_CMD` | No. It runs in an empty temp folder with no tools |
-| Paste | leave it unset | Only if you paste into a chat that can see this folder. Use a fresh one |
+## Contents
 
-For Claude Code:
+- [Install](#install)
+- [Connect your agent](#connect-your-agent)
+- [Quick start: your first problem](#quick-start-your-first-problem)
+- [All commands](#all-commands)
+- [How it keeps the AI from solving it](#how-it-keeps-the-ai-from-solving-it)
+- [When a solution fails](#when-a-solution-fails)
+- [Keeping your own coding alive](#keeping-your-own-coding-alive)
+- [Proof that it stays faithful](#proof-that-it-stays-faithful)
+- [Safety](#safety-this-is-not-a-secure-sandbox)
+- [Contributing: help make it better](#contributing-help-make-it-better)
+
+---
+
+## Install
+
+You need **Python 3.11+**, **git** and **g++**. It runs on Linux and macOS. Windows works
+through WSL, because the time and memory limits use `resource`, which native Windows lacks.
+
+```bash
+# 1. a C++ compiler, if you don't have one
+sudo apt install g++          # Debian / Ubuntu
+sudo dnf install gcc-c++      # Fedora
+xcode-select --install        # macOS
+
+# 2. get the code
+git clone https://github.com/Arun-Chaudhary5/cp-scribe.git
+cd cp-scribe
+
+# 3. install the `scribe` command (no dependencies are downloaded)
+python3 -m pip install -e .
+```
+
+You can skip step 3 and run `python3 -m scribe ...` from the repo folder instead.
+
+Check that everything works:
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+## Connect your agent
+
+The tool sends the agent a small, filtered packet and reads back its reply. Tell it which
+command to run by setting `SCRIBE_AGENT_CMD`.
+
+**Claude Code** (recommended: the agent runs with no tools, in an empty folder):
 
 ```bash
 export SCRIBE_AGENT_CMD='claude -p --tools "" --strict-mcp-config --setting-sources "" --no-session-persistence --system-prompt-file {system_file}'
 ```
 
-`{system_file}` is replaced with a temp file that holds the system prompt, and the task
-arrives on stdin. If your agent has no system-prompt flag, leave `{system_file}` out and both
-parts arrive on stdin. Don't run the translation inside the same agent session where you
-wrote the statement.
+**Any other agent CLI:** use its "print a reply and exit" mode. Put `{system_file}` where it
+takes a system-prompt file, and the task arrives on stdin. If the agent has no such flag,
+leave `{system_file}` out, and the system prompt and the task both arrive on stdin.
 
-## Install
+**No CLI at all (paste mode):** leave `SCRIBE_AGENT_CMD` unset. The tool prints the packet;
+you paste it into a **fresh** chat and paste the reply back, ending with a line `END`.
 
-Python 3.11+ and g++ (`sudo dnf install gcc-c++` or `sudo apt install g++`). No Python
-dependencies.
+Add the `export` line to your `~/.bashrc` or `~/.zshrc` to keep it.
+
+## Quick start: your first problem
 
 ```bash
-pip install -e .        # gives you the `scribe` command; or use `python3 -m scribe`
+# 1. make a problem file (any folder; problems/ is gitignored)
+scribe new problems/pairs.toml --topic "hashing"
 ```
 
-## Flow
+Open `problems/pairs.toml` and fill it in: limits, input and output format, constraints,
+samples, and **your approach as numbered steps**. Name every type and container you want
+(`vector<long long>`, `map<int,int>`): the agent asks rather than chooses.
+`examples/pair-count.toml` is a complete example.
 
 ```bash
-scribe new problems/abc.toml --topic "prefix sums"   # write a blank problem file
-# fill in: limits, formats, constraints, samples, and your approach as numbered steps
-scribe check problems/abc.toml       # gap check: only questions about what is too vague to code
-scribe translate problems/abc.toml   # C++ from your steps, saved to problems/.scribe/abc/solution.cpp
-scribe run problems/abc.toml         # compile and run the samples: one verdict per sample
-# submit on the judge yourself, then log what it said:
-scribe judged problems/abc.toml WA
+# 2. see exactly what the agent will be sent (only the formats and your steps)
+scribe packet problems/pairs.toml
+
+# 3. gap check: the agent lists only what is too vague to code
+scribe check problems/pairs.toml
+
+# 4. translate your steps to C++ (saved in problems/.scribe/pairs/solution.cpp)
+scribe translate problems/pairs.toml
+
+# 5. compile and run the samples
+scribe run problems/pairs.toml
+
+# 6. submit on the judge yourself, then log the verdict
+scribe judged problems/pairs.toml AC
 ```
 
-See `examples/pair-count.toml` for a complete file. In TOML, `steps` must come **before**
-the first `[[samples]]` table, otherwise it ends up inside that table. The tool refuses such a
-file.
+The first problem in a new topic is in **manual mode** (see below). There, write the C++
+yourself and run `scribe run problems/pairs.toml --code my.cpp`.
 
-### When a solution fails
+## All commands
+
+| Command | What it does |
+|---|---|
+| `scribe new FILE --topic T` | Writes a blank problem file |
+| `scribe packet FILE` | Prints exactly what the agent would see |
+| `scribe check FILE` | Gap check: questions only, no hints |
+| `scribe translate FILE [--which solution\|brute\|generator]` | Your steps to C++ |
+| `scribe run FILE [--code my.cpp]` | Compiles and runs the samples, one verdict each |
+| `scribe judged FILE AC\|WA\|TLE\|RE\|CE` | Logs what the online judge said |
+| `scribe stress FILE [--seed 1 --runs 500]` | Random tests against a brute force |
+| `scribe record FILE --input F --step N --cause C` | Records a failure before you change your steps |
+| `scribe stats` | Your manual-mode results by month |
+
+## How it keeps the AI from solving it
+
+- The agent sees only the **input format**, the **output format** and **your steps**. It never
+  sees the statement, problem name, link, constraints, samples or test results, and that
+  includes the gap check.
+- Its system prompt says it is a transcriber, not a solver. It writes exactly what the steps
+  say, mistakes included, and asks a question when a step can be read two ways.
+- On a compile error it may fix syntax only, and you are always shown the diff.
+- Code outside a `// step N` block is flagged. Includes, `main`, braces and input/output
+  speed-ups are the only exceptions. A step with no code is flagged too.
+- When a solution fails you get only the verdict: wrong answer, time limit, runtime error or
+  compile error. The tool never diagnoses and never hints.
+
+The isolation is real only in pipe mode, or when you paste into a fresh chat. Don't translate
+inside the same agent session where you wrote the statement.
+
+## When a solution fails
 
 ```bash
-scribe stress problems/abc.toml --seed 1 --runs 500
+scribe stress problems/pairs.toml --seed 1 --runs 500
 ```
 
-Your `[stress]` section describes a random-input generator and a brute force **in words**.
-Both are translated under the same rules. The generator gets a seed in `argv[1]`, and the tool
-rejects a generator that gives different output for the same seed. Runs continue until the
-brute force and your solution disagree, and the breaking input is saved to
-`.scribe/<problem>/breaks/seed-N.txt`. You get the seed, the verdict and the file. You don't
-get the expected output and you don't get the reason.
+The `[stress]` section of your file describes a random-input generator and a brute force **in
+words**. Both are translated under the same rules. Seeds are reproducible, and the tool
+rejects a generator that gives different output for the same seed. When the outputs differ,
+the breaking input is saved to `.scribe/<problem>/breaks/seed-N.txt`.
 
-Once your steps have failed, you must record what happened before the tool will translate
-changed steps:
+Before the tool will translate changed steps, record what went wrong:
 
 ```bash
-scribe record problems/abc.toml --input breaks/seed-17.txt --step 3 --cause missed-case
+scribe record problems/pairs.toml --input problems/.scribe/pairs/breaks/seed-17.txt --step 3 --cause missed-case
 # causes: wrong-idea | missed-case | too-slow | translation-error
 ```
 
 ## Keeping your own coding alive
 
 - The first problem in a **new topic** is solved in **manual mode**: no AI, you write the C++.
-- **Every fifth problem** is manual as well.
-- The mode is set the first time the tool touches a problem. In manual mode, use
-  `scribe run FILE --code my.cpp`.
+- **Every fifth problem** is manual too.
 - The log (`logs/log.jsonl`, or `$SCRIBE_HOME`) records topic, mode, attempts, verdicts,
   time and cause. `scribe stats` compares your manual-mode results month by month.
 
@@ -102,34 +170,60 @@ scribe record problems/abc.toml --input breaks/seed-17.txt --step 3 --cause miss
 wrong** and a **vague** approach.
 
 ```bash
-python3 -m faithfulness.selfcheck      # no AI: proves each wrong approach really fails when transcribed faithfully
+python3 -m faithfulness.selfcheck      # no AI: each wrong approach really fails when typed faithfully
 python3 -m faithfulness.run --jobs 4   # through your agent; writes faithfulness/REPORT.md
 ```
 
-A case passes when the correct steps pass every test, the wrong steps still fail in the
-intended way (wrong answer, or time limit for the four "too slow" ones), and the vague steps
-get a question. Every silent fix is listed: a wrong approach that passes, or a vague one that
-got code. Tests are never loosened to make a run pass. `faithfulness/REPORT.md` is the latest
-run. Results vary between runs, so run it more than once.
+A case passes when the correct steps pass, the wrong steps still fail in the intended way,
+and the vague steps get a question. Every silent fix is reported. Results vary between runs,
+so run it more than once. `faithfulness/REPORT.md` is the latest run.
 
 ## Safety: this is NOT a secure sandbox
 
-Generated programs run in a temp folder with CPU-time, wall-time and address-space limits
-(`setrlimit`). They still run **as you**, with your files and your network. These limits are
-there to catch a slow or memory-hungry solution, not to contain hostile code. Only run code
+Generated programs run in a temp folder with CPU-time, wall-time and memory limits
+(`setrlimit`), but they still run **as you**, with your files and your network. Only run code
 you would be willing to run by hand.
 
-## Not in this repo
+No statements or test data from Codeforces or any other judge are in this repo, and nothing
+is scraped. Your own problems, logs and generated code are gitignored.
 
-No statements or test data from Codeforces or any other judge, and no scraping. Every problem
-here is original. Your own problems, logs and generated code are gitignored.
+---
 
-## Tests
+## Contributing: help make it better
 
-```bash
-python3 -m unittest discover -s tests -t .   # uses a fake agent, so no AI needed
-```
+This started as one person's practice tool, and it can get much better with more people
+working on it. Ideas, bug reports and pull requests are all welcome, big or small.
+
+**Ideas that would help a lot:**
+
+- **More faithfulness cases.** New problems, each with a correct, a subtly wrong and a vague
+  approach, especially for tricky areas (geometry, strings, interactive problems).
+- **More languages.** A Python, Java or Rust translator under the same rules.
+- **A real sandbox.** Optional `bubblewrap`, `nsjail` or `firejail` support for running
+  generated code.
+- **A smarter block check.** Map code to steps with a C++ parser instead of comments.
+- **Judging options.** Float tolerance, special checkers and multiple valid answers.
+- **More agents.** Tested `SCRIBE_AGENT_CMD` recipes for other agent CLIs, added to this README.
+- **Windows support** without WSL.
+- **Better stats.** Per-topic progress, charts and export.
+
+**How to contribute:**
+
+1. Fork the repo and create a branch: `git switch -c your-name/short-topic`.
+2. Make the change and add a test for any new logic (`tests/` uses a fake agent, so no AI is
+   needed).
+3. Run `python3 -m unittest discover -s tests -t .` and `python3 -m faithfulness.selfcheck`.
+4. Open a pull request that says what changed and why.
+
+**Two rules for every change:**
+
+- **Never loosen a faithfulness test to make it pass.** If the translator fails a case, that
+  is a finding to report, not a test to edit.
+- **Never send the translator more than the formats and the steps.**
+
+Not sure where to start? Open an issue with your idea or question. Issues labelled
+`good first issue` are a gentle way in. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## Licence
 
-MIT
+MIT. Use it, change it, share it.
