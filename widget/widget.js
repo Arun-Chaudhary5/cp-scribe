@@ -133,9 +133,13 @@ const title = (p, font, lines, o = {}) => Link(urlOf(p), t(p[2], font, "semibold
 const mainOf = (n, short) => n.pr.need ? ["Save", "record"] : [short ? ["Planned", n.manual ? "Written" : "Coded", "Ran OK", "Solved"][n.pr.stage]
   : ["Steps done", n.manual ? "Written" : "Translated", "Samples OK", "Accepted"][n.pr.stage], n.pr.stage < 3 ? "next" : "solve"];
 const mainBtn = (n, o, short) => { const [label, action] = mainOf(n, short); return main(label, action, { day: n.d }, { ...WIDE, ...o }); };
-const secondBtn = (n, o) => n.pr.need ? quiet(CAUSES[n.pr.cause], "cause", undefined, { font: 13, ...o }) : n.pr.stage >= 2 ? quiet("Failed", "fail", { day: n.d }, { font: 13, ...o }) : quiet("Skip", "skip", { day: n.d }, { font: 13, ...o });
+// Before the samples run, the second button opens the cp-scribe translator. On manual problems its slot says there is none: you write those yourself.
+const transPill = o => Link(CLAUDE, HStack({ spacing: 0, height: 32, padding: { horizontal: 12 }, clip: "capsule", border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o },
+  t("Translator", 13, "semibold", { maxWidth: "infinity", textAlign: "center", label: "Open the cp-scribe translator" })));
+const secondBtn = (n, o) => n.pr.need ? quiet(CAUSES[n.pr.cause], "cause", undefined, { font: 13, ...o }) : n.pr.stage >= 2 ? quiet("Failed", "fail", { day: n.d }, { font: 13, ...o })
+  : n.manual ? HStack({ height: 32, ...o }, t("No translator", 13, "regular", { color: muted, maxWidth: "infinity", textAlign: "center" })) : transPill(o);
 const undoBtn = n => round("arrow-bend-up-left", "Undo", "undo", undefined, { hidden: !n.canUndo });
-const codeLink = n => (n.manual ? Spacer({ minLength: 32, maxWidth: 32 }) : Link(CLAUDE, Icon("code", { font: 17, color: S.gray, width: 32, height: 32, label: "Open the cp-scribe translator" })));
+const skipIcon = n => round("skip-forward", "Skip this problem", "skip", { day: n.d }, { hidden: n.pr.need || n.pr.stage >= 2 });
 const stageText = (n, short) => n.pr.need ? (short ? "Record" : "Why did it fail?") : short ? (n.manual ? "Manual " : "Step ") + (n.pr.stage + 1) + "/4"
   : (n.pr.stage + 1) + "/4 " + (n.pr.stage === 1 && n.manual ? "Write code" : STAGES[n.pr.stage]);
 const stepper = n => HStack({ spacing: 4, width: 76, label: "Step " + (n.pr.stage + 1) + " of 4" }, [0, 1, 2, 3].map(k => Capsule({ fill: k < n.pr.stage ? GREEN : k === n.pr.stage ? (n.pr.need ? RED : ink) : { color: ink, opacity: 0.18 }, width: 16, height: 6 })));
@@ -165,7 +169,7 @@ function render(ctx) {
       title(p, 13, 3), Spacer({ minLength: 4 }), meta(p, 13, true, n.manual ? " · Manual" : ""), Spacer({ minLength: 4, maxHeight: 4 }),
       t(stageText(n), 13, "semibold", { color: n.pr.need ? RED : S.gray, lineLimit: 1, minScale: 0.85 }));
     const right = VStack({ spacing: 8, width: 110, margin: { trailing: -4, vertical: -4 } }, mainBtn(n, { font: 13 }, true), secondBtn(n, WIDE),
-      HStack({ spacing: 8 }, codeLink(n), Spacer({ minLength: 0 }), undoBtn(n)));
+      HStack({ spacing: 8 }, skipIcon(n), Spacer({ minLength: 0 }), undoBtn(n)));
     return HStack({ ...col, spacing: 8, align: "top" }, left, right);
   }
   // Large and extra large: the streak leads; the label turns green once today is solved, and a bar fills toward the next level.
@@ -176,7 +180,7 @@ function render(ctx) {
   const card = (tf, th) => p ? VStack({ align: "leading", spacing: 0, ...LEFT },
       HStack({ spacing: 8, align: "top" }, title(p, tf, 2, { height: th, frameAlign: "topLeading" }), Link(urlOf(p), Icon("arrow-square-out", { font: 17, color: S.gray, width: 32, height: 32, label: "Open " + p[2] }))),
       VStack({ padding: { top: 4 } }, meta(p, 15, false, (n.manual ? " · Manual" : "") + " · +" + Math.round(xpOf(p) * (n.manual ? 1.5 : 1)) + " XP")), Spacer({ minLength: 8, maxHeight: 8 }),
-      HStack({ spacing: 10, height: 32 }, stepper(n), t(stageText(n), 13, "semibold", { color: n.pr.need ? RED : S.gray, ...LEFT, minScale: 0.85 }), codeLink(n)), Spacer({ minLength: 8, maxHeight: 8 }),
+      HStack({ spacing: 10, height: 32 }, stepper(n), t(stageText(n), 13, "semibold", { color: n.pr.need ? RED : S.gray, ...LEFT, minScale: 0.85 }), skipIcon(n)), Spacer({ minLength: 8, maxHeight: 8 }),
       HStack({ spacing: 8, margin: { horizontal: -4 } }, mainBtn(n), secondBtn(n, { width: 110 }), undoBtn(n)))
     : VStack({ align: "leading", spacing: 6, ...LEFT }, t("Roadmap done", 28, "bold"), second(ROAD.length + " problems, " + TOPICS.length + " topics", 15),
       Spacer({ minLength: 8, maxHeight: 8 }), HStack({ spacing: 8, margin: { horizontal: -4 } }, restart(n), undoBtn(n)));
